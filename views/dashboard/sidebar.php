@@ -6,6 +6,10 @@
 
     <div class="d-flex flex-column flex-grow-1 overflow-auto custom-scrollbar">
         <a href="#" class="nav-link-custom"><i data-lucide="house"></i>  Beranda</a>
+        <li class="nav-item">
+          
+        </li>
+
         <?php include('menu/adm_instansi.php') ?>
         <?php include('menu/adm_aset.php') ?>
         <?php include('menu/staf_aset.php') ?>

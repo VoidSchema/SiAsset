@@ -1,0 +1,120 @@
+-- 1. Tabel Jabatan/Level Pegawai (Pengembangan dari Pengelola_Aset)
+CREATE TABLE roles (
+    id_role INT PRIMARY KEY AUTO_INCREMENT,
+    nama_role VARCHAR(50) NOT NULL -- Contoh: Admin, Manager, Staff, Teknisi
+);
+
+-- 2. Tabel Pegawai
+CREATE TABLE pegawai (
+    id_pegawai INT PRIMARY KEY AUTO_INCREMENT,
+    id_role INT,
+    nama_lengkap VARCHAR(150) NOT NULL,
+    username VARCHAR(50) UNIQUE NOT NULL,
+    password VARCHAR(255) NOT NULL,
+    gender ENUM('L', 'P'),
+    no_hp VARCHAR(20),
+    email VARCHAR(100),
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_role) REFERENCES roles(id_role)
+);
+
+-- 3. Tabel Kategori Aset
+CREATE TABLE kategori_aset (
+    id_kategori INT PRIMARY KEY AUTO_INCREMENT,
+    kode_kategori VARCHAR(10) UNIQUE,
+    nama_kategori VARCHAR(100) NOT NULL,
+    deskripsi TEXT
+);
+
+-- 4. Tabel Lokasi Aset
+CREATE TABLE lokasi_aset (
+    id_lokasi INT PRIMARY KEY AUTO_INCREMENT,
+    kode_lokasi VARCHAR(10) UNIQUE,
+    nama_lokasi VARCHAR(100) NOT NULL,
+    deskripsi TEXT
+);
+
+-- 5. Tabel Aset
+CREATE TABLE aset (
+    id_aset INT PRIMARY KEY AUTO_INCREMENT,
+    kode_aset VARCHAR(50) UNIQUE NOT NULL,
+    nama_aset VARCHAR(255) NOT NULL,
+    id_kategori INT,
+    id_lokasi INT,
+    spesifikasi TEXT,
+    img VARCHAR(255), -- Menyimpan path gambar (misal: /assets/img/laptop-01.jpg)
+    status_aset ENUM('Tersedia', 'Dipinjam', 'Maintenance', 'Dihapuskan') DEFAULT 'Tersedia',
+    kondisi_aset ENUM('Sangat Baik', 'Baik', 'Rusak Ringan', 'Rusak Berat') DEFAULT 'Baik',
+    harga_perolehan DECIMAL(15,2),
+    tgl_perolehan DATE,
+    created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
+    FOREIGN KEY (id_kategori) REFERENCES kategori_aset(id_kategori),
+    FOREIGN KEY (id_lokasi) REFERENCES lokasi_aset(id_lokasi)
+);
+
+-- 6. Transaksi Peminjaman (Header & Detail)
+CREATE TABLE peminjaman (
+    id_pinjam INT PRIMARY KEY AUTO_INCREMENT,
+    id_pegawai_peminjam INT,
+    id_pegawai_pemberi INT, -- Staf aset yang menyerahkan
+    tgl_pinjam DATETIME NOT NULL,
+    tgl_kembali_rencana DATETIME,
+    status_peminjaman ENUM('Proses', 'Aktif', 'Kembali', 'Terlambat') DEFAULT 'Proses',
+    catatan TEXT,
+    FOREIGN KEY (id_pegawai_peminjam) REFERENCES pegawai(id_pegawai),
+    FOREIGN KEY (id_pegawai_pemberi) REFERENCES pegawai(id_pegawai)
+);
+
+CREATE TABLE peminjaman_detail (
+    id_detail_pinjam INT PRIMARY KEY AUTO_INCREMENT,
+    id_pinjam INT,
+    id_aset INT,
+    tgl_kembali_aktual DATETIME NULL,
+    kondisi_saat_kembali VARCHAR(100),
+    FOREIGN KEY (id_pinjam) REFERENCES peminjaman(id_pinjam),
+    FOREIGN KEY (id_aset) REFERENCES aset(id_aset)
+);
+
+-- 7. Transaksi Maintenance (Perbaikan)
+CREATE TABLE maintenance_aset (
+    id_maintenance INT PRIMARY KEY AUTO_INCREMENT,
+    id_aset INT,
+    id_pegawai_pj INT, -- Penanggung Jawab
+    tgl_mulai DATE,
+    tgl_selesai DATE,
+    biaya DECIMAL(15,2) DEFAULT 0,
+    keterangan_kerusakan TEXT,
+    status_maintenance ENUM('Dalam Perbaikan', 'Selesai', 'Gagal') DEFAULT 'Dalam Perbaikan',
+    FOREIGN KEY (id_aset) REFERENCES aset(id_aset),
+    FOREIGN KEY (id_pegawai_pj) REFERENCES pegawai(id_pegawai)
+);
+
+-- 8. Transaksi Penghapusan (Disposal)
+CREATE TABLE penghapusan_aset (
+    id_hapus INT PRIMARY KEY AUTO_INCREMENT,
+    id_aset INT,
+    id_pegawai_eksekutor INT,
+    tgl_penghapusan DATE,
+    alasan_penghapusan TEXT, -- Misal: Rusak Total, Dijual, atau Hibah
+    metode_penghapusan VARCHAR(100),
+    FOREIGN KEY (id_aset) REFERENCES aset(id_aset),
+    FOREIGN KEY (id_pegawai_eksekutor) REFERENCES pegawai(id_pegawai)
+);
+
+-- Views 
+
+-- View untuk melihat status aset secara real-time
+CREATE VIEW view_laporan_aset_lengkap AS
+SELECT 
+    a.kode_aset,
+    a.nama_aset,
+    k.nama_kategori,
+    l.nama_lokasi,
+    a.status_aset,
+    a.kondisi_aset,
+    a.img as foto_aset
+FROM aset a
+JOIN kategori_aset k ON a.id_kategori = k.id_kategori
+JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi;

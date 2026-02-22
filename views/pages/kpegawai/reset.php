@@ -6,7 +6,7 @@ if (!$id) {
     exit;
 }
 
-$stmt = $pdo->prepare("SELECT id_pegawai, nama, username FROM pegawai WHERE id_pegawai = ?");
+$stmt = $pdo->prepare("SELECT id_pegawai, nama_lengkap, username FROM pegawai WHERE id_pegawai = ?");
 $stmt->execute([$id]);
 $pegawai = $stmt->fetch(PDO::FETCH_ASSOC);
 
@@ -24,8 +24,8 @@ if (isset($_POST['simpan'])) {
         echo "<div class='alert alert-danger'>Password belum dibuat!</div>";
     } else {
 
-        // ❌ Tidak di-hash (plaintext)
-        $update = $pdo->prepare("UPDATE pegawai SET sandi = ? WHERE id_pegawai = ?");
+        // ❌ Plaintext as requested
+        $update = $pdo->prepare("UPDATE pegawai SET password = ? WHERE id_pegawai = ?");
         $update->execute([$passwordBaru, $pegawai['id_pegawai']]);
 
         $sukses = true;
@@ -56,7 +56,7 @@ if (isset($_POST['simpan'])) {
                     <label class="form-label fw-bold small">Nama Pegawai</label>
                     <input type="text"
                            class="form-control bg-light"
-                           value="<?= htmlspecialchars($pegawai['nama']) ?>"
+                           value="<?= htmlspecialchars($pegawai['nama_lengkap']) ?>"
                            readonly>
                 </div>
 
@@ -80,7 +80,7 @@ if (isset($_POST['simpan'])) {
                 </h5>
 
                 <!-- Tambahin info pegawai -->
-                <p class="mb-1"><b>Nama:</b> <?= htmlspecialchars($pegawai['nama']) ?></p>
+                <p class="mb-1"><b>Nama:</b> <?= htmlspecialchars($pegawai['nama_lengkap']) ?></p>
                 <p class="mb-3"><b>Username:</b> <?= htmlspecialchars($pegawai['username']) ?></p>
 
                 <p class="text-muted small mb-2">
@@ -161,7 +161,7 @@ if (isset($_POST['simpan'])) {
                         Simpan Reset Password
                     </button>
 
-                    <a href="?pg=kpegawai?fl=list"
+                    <a href="?pg=kpegawai&fl=list"
                        class="btn btn-light w-100 mt-2 rounded-3">
                         Batal
                     </a>

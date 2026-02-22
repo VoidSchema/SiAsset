@@ -1,22 +1,34 @@
 <?php
+require_once 'views/components/alert.php';
+require_once 'views/components/card.php';
+require_once 'views/components/form_elements.php';
 
+// Fetch Roles for dropdown
+$stmtRoles = $pdo->query("SELECT * FROM roles ORDER BY nama_role ASC");
+$roles_raw = $stmtRoles->fetchAll();
+$roles_options = [];
+foreach($roles_raw as $r) {
+    $roles_options[$r['id_role']] = $r['nama_role'];
+}
 
 $errors = [];
 $success = false;
 
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nama     = trim($_POST['nama']);
-    $username = trim($_POST['username']);
-    $password = $_POST['password'];
-    $gender   = $_POST['gender'];
-    $role     = $_POST['role'];
+    $nama_lengkap = trim($_POST['nama_lengkap']);
+    $username     = trim($_POST['username']);
+    $password     = $_POST['password'];
+    $gender       = $_POST['gender'];
+    $id_role      = $_POST['id_role'];
+    $no_hp        = trim($_POST['no_hp']);
+    $email        = trim($_POST['email']);
 
-    // Validasi sederhana
-    if (!$nama)     $errors[] = "Nama wajib diisi.";
-    if (!$username) $errors[] = "Username wajib diisi.";
-    if (!$password) $errors[] = "Password wajib diisi.";
+    if (!$nama_lengkap) $errors[] = "Nama Lengkap wajib diisi.";
+    if (!$username)     $errors[] = "Username wajib diisi.";
+    if (!$password)     $errors[] = "Password wajib diisi.";
+    if (!$id_role)      $errors[] = "Role wajib dipilih.";
+    if (!$gender)       $errors[] = "Gender wajib dipilih.";
 
-    // Cek username sudah ada
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM pegawai WHERE username = ?");
     $stmt->execute([$username]);
     if ($stmt->fetchColumn() > 0) {
@@ -24,73 +36,47 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $hashed = password_hash($password, PASSWORD_DEFAULT);
-
-        $stmt = $pdo->prepare("INSERT INTO pegawai (nama, username, sandi, gender, role) VALUES (?, ?, ?, ?, ?)");
-        $stmt->execute([$nama, $username, $password, $gender, $role]);
-
+        $stmt = $pdo->prepare("INSERT INTO pegawai (id_role, nama_lengkap, username, password, gender, no_hp, email) VALUES (?, ?, ?, ?, ?, ?, ?)");
+        $stmt->execute([$id_role, $nama_lengkap, $username, $password, $gender, $no_hp, $email]);
         $success = true;
     }
 }
+
+renderCardStart('Tambah Pegawai');
+
+if ($errors) renderAlert('danger', $errors);
+if ($success) {
+    renderAlert('success', ["Pegawai berhasil ditambahkan. <a href='?pg=kpegawai&fl=list' class='alert-link'>Kembali ke daftar</a>"]);
+}
 ?>
 
-<div class="card border-0 shadow-sm rounded-3 overflow-hidden p-4">
-    <h5 class="mb-3">Tambah Pegawai</h5>
+<form method="POST">
+    <div class="row">
+        <?php 
+        renderInput('Nama Lengkap', 'nama_lengkap', 'text', $_POST['nama_lengkap'] ?? '', true);
+        renderInput('Username', 'username', 'text', $_POST['username'] ?? '', true);
+        ?>
+    </div>
 
-    <?php if($errors): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                <?php foreach($errors as $e): ?>
-                    <li><?= htmlspecialchars($e) ?></li>
-                <?php endforeach; ?>
-            </ul>
-        </div>
-    <?php endif; ?>
+    <div class="row">
+        <?php 
+        renderInput('Password', 'password', 'password', '', true);
+        renderSelect('Role', 'id_role', $roles_options, $_POST['id_role'] ?? '', true, ['placeholder' => '-- Pilih Role --']);
+        ?>
+    </div>
 
-    <?php if($success): ?>
-        <div class="alert alert-success">
-            Pegawai berhasil ditambahkan. <a href="?pg=kpegawai&fl=list">Kembali ke daftar</a>
-        </div>
-    <?php endif; ?>
+    <div class="row">
+        <?php 
+        renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $_POST['gender'] ?? '', true, ['placeholder' => '-- Pilih Gender --']);
+        renderInput('No. HP', 'no_hp', 'text', $_POST['no_hp'] ?? '');
+        ?>
+    </div>
 
-    <form method="POST">
-        <div class="mb-3">
-            <label class="form-label">Nama</label>
-            <input type="text" name="nama" class="form-control" required>
-        </div>
+    <div class="mb-0">
+        <?php renderInput('Email', 'email', 'email', $_POST['email'] ?? '', false, ['col' => 'col-md-12']); ?>
+    </div>
 
-        <div class="mb-3">
-            <label class="form-label">Username</label>
-            <input type="text" name="username" class="form-control" required>
-        </div>
+    <?php renderSubmitButton('Simpan Pegawai', '?pg=kpegawai&fl=list'); ?>
+</form>
 
-        <div class="mb-3">
-            <label class="form-label">Password</label>
-            <input type="password" name="password" class="form-control" required>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Gender</label>
-            <select name="gender" class="form-select" required>
-                <option value="">-- Pilih Gender --</option>
-                <option value="LAKI_LAKI" <?= (isset($gender) && $gender=='LAKI_LAKI')?'selected':'' ?>>Laki-laki</option>
-                <option value="PEREMPUAN" <?= (isset($gender) && $gender=='PEREMPUAN')?'selected':'' ?>>Perempuan</option>
-            </select>
-        </div>
-
-        <div class="mb-3">
-            <label class="form-label">Role</label>
-            <select name="role" class="form-select" required>
-                <option value="" selected>-- Pilih Role --</option>
-                <option value="PEGAWAI">Pegawai</option>
-                <option value="ADMIN_INSTANSI" >Admin Instansi</option>
-                <option value="STAFF">Staff</option>
-                <option value="TEKNISI">Teknisi</option>
-                <option value="PENGELOLA_ASET">Pengelola Aset</option>
-            </select>
-        </div>
-
-        <button type="submit" class="btn btn-success">Simpan</button>
-        <a href="?pg=kpegawai&fl=list" class="btn btn-secondary">Batal</a>
-    </form>
-</div>
+<?php renderCardEnd(); ?>

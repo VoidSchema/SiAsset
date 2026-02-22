@@ -1,5 +1,4 @@
 <?php
- 
 
 // Ambil ID dari query string
 $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
@@ -7,6 +6,10 @@ $id = isset($_GET['id']) ? (int)$_GET['id'] : 0;
 if (!$id) {
     die("ID Pegawai tidak valid.");
 }
+
+// Fetch Roles for dropdown
+$stmtRoles = $pdo->query("SELECT * FROM roles ORDER BY nama_role ASC");
+$rolesArr = $stmtRoles->fetchAll();
 
 // Ambil data pegawai
 $stmt = $pdo->prepare("SELECT * FROM pegawai WHERE id_pegawai = ?");
@@ -22,14 +25,17 @@ $success = false;
 
 // Jika form disubmit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nama     = trim($_POST['nama']);
-    $username = trim($_POST['username']);
-    $gender   = $_POST['gender'];
-    $role     = $_POST['role'];
+    $nama_lengkap = trim($_POST['nama_lengkap']);
+    $username     = trim($_POST['username']);
+    $gender       = $_POST['gender'];
+    $id_role      = $_POST['id_role'];
+    $no_hp        = trim($_POST['no_hp']);
+    $email        = trim($_POST['email']);
 
     // Validasi
-    if (!$nama)     $errors[] = "Nama wajib diisi.";
-    if (!$username) $errors[] = "Username wajib diisi.";
+    if (!$nama_lengkap) $errors[] = "Nama Lengkap wajib diisi.";
+    if (!$username)     $errors[] = "Username wajib diisi.";
+    if (!$id_role)      $errors[] = "Role wajib dipilih.";
 
     // Cek username unik (kecuali user ini sendiri)
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM pegawai WHERE username = ? AND id_pegawai != ?");
@@ -39,14 +45,27 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
-        $stmt = $pdo->prepare("UPDATE pegawai SET nama = ?, username = ?, gender = ?, role = ? WHERE id_pegawai = ?");
-        $stmt->execute([$nama, $username, $gender, $role, $id]);
+        $stmt = $pdo->prepare("UPDATE pegawai SET id_role = ?, nama_lengkap = ?, username = ?, gender = ?, no_hp = ?, email = ? WHERE id_pegawai = ?");
+        $stmt->execute([$id_role, $nama_lengkap, $username, $gender, $no_hp, $email, $id]);
         $success = true;
 
-        // Refresh data dari database
-        $stmt = $pdo->prepare("SELECT * FROM pegawai WHERE id_pegawai = ?");
+        // Refresh data dari database (termasuk join role untuk session)
+        $stmt = $pdo->prepare("
+            SELECT p.*, r.nama_role 
+            FROM pegawai p 
+            JOIN roles r ON p.id_role = r.id_role 
+            WHERE p.id_pegawai = ?
+        ");
         $stmt->execute([$id]);
         $pegawai = $stmt->fetch();
+
+        // 🔥 Sinkronisasi Session jika yang diedit adalah diri sendiri
+        if (session_status() === PHP_SESSION_NONE) session_start();
+        if ($id == ($_SESSION['id_pegawai'] ?? 0)) {
+            $_SESSION['nama']     = $pegawai['nama_lengkap'];
+            $_SESSION['username'] = $pegawai['username'];
+            $_SESSION['role']     = $pegawai['nama_role'];
+        }
     }
 }
 ?>
@@ -71,38 +90,55 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     <?php endif; ?>
 
     <form method="POST">
-        <div class="mb-3">
-            <label class="form-label">Nama</label>
-            <input type="text" name="nama" class="form-control" required value="<?= htmlspecialchars($pegawai['nama']) ?>">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Nama Lengkap</label>
+                <input type="text" name="nama_lengkap" class="form-control" required value="<?= htmlspecialchars($pegawai['nama_lengkap']) ?>">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Username</label>
+                <input type="text" name="username" class="form-control" required value="<?= htmlspecialchars($pegawai['username']) ?>">
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Username</label>
-            <input type="text" name="username" class="form-control" required value="<?= htmlspecialchars($pegawai['username']) ?>">
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Role</label>
+                <select name="id_role" class="form-select" required>
+                    <option value="">-- Pilih Role --</option>
+                    <?php foreach($rolesArr as $r): ?>
+                        <option value="<?= $r['id_role'] ?>" <?= $pegawai['id_role'] == $r['id_role'] ? 'selected' : '' ?>>
+                            <?= htmlspecialchars($r['nama_role']) ?>
+                        </option>
+                    <?php endforeach; ?>
+                </select>
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Gender</label>
+                <select name="gender" class="form-select" required>
+                    <option value="">-- Pilih Gender --</option>
+                    <option value="L" <?= $pegawai['gender'] == 'L' ? 'selected' : '' ?>>Laki-laki</option>
+                    <option value="P" <?= $pegawai['gender'] == 'P' ? 'selected' : '' ?>>Perempuan</option>
+                </select>
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Gender</label>
-            <select name="gender" class="form-select" required>
-                <option value="">-- Pilih Gender --</option>
-                <option value="LAKI_LAKI" <?= $pegawai['gender'] == 'LAKI_LAKI' ? 'selected' : '' ?>>Laki-laki</option>
-                <option value="PEREMPUAN" <?= $pegawai['gender'] == 'PEREMPUAN' ? 'selected' : '' ?>>Perempuan</option>
-            </select>
+        <div class="row">
+            <div class="col-md-6 mb-3">
+                <label class="form-label">No. HP</label>
+                <input type="text" name="no_hp" class="form-control" value="<?= htmlspecialchars($pegawai['no_hp'] ?? '') ?>">
+            </div>
+            <div class="col-md-6 mb-3">
+                <label class="form-label">Email</label>
+                <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($pegawai['email'] ?? '') ?>">
+            </div>
         </div>
 
-        <div class="mb-3">
-            <label class="form-label">Role</label>
-            <select name="role" class="form-select" required>
-                <option value="">-- Pilih Role --</option>
-                <option value="ADMIN_INSTANSI" <?= $pegawai['role'] == 'ADMIN_INSTANSI' ? 'selected' : '' ?>>Admin Instansi</option>
-                <option value="STAFF" <?= $pegawai['role'] == 'STAFF' ? 'selected' : '' ?>>Staff</option>
-                <option value="TEKNISI" <?= $pegawai['role'] == 'TEKNISI' ? 'selected' : '' ?>>Teknisi</option>
-                <option value="PENGELOLA_ASET" <?= $pegawai['role'] == 'PENGELOLA_ASET' ? 'selected' : '' ?>>Pengelola Aset</option>
-            </select>
+        <div class="mt-3">
+            <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">Simpan Perubahan</button>
+            <a href="?pg=kpegawai&fl=list" class="btn btn-outline-secondary px-4">Batal</a>
+            <a href="?pg=kpegawai&fl=reset&id=<?= $pegawai['id_pegawai'] ?>" class="btn btn-warning px-4">Reset Password</a>
         </div>
-
-        <button type="submit" class="btn btn-success">Simpan Perubahan</button>
-        <a href="?pg=kpegawai&fl=list" class="btn btn-secondary">Batal</a>
-        <a href="?pg=kpegawai&fl=reset&id=<?= $pegawai['id_pegawai'] ?>" class="btn btn-warning">Reset Password</a>
     </form>
 </div>
+

@@ -1,7 +1,7 @@
 <?php
 $host = "localhost";
-$db   = "manajemen_aset";
-$user = "mira";
+$db   = "smartassets";
+$user = "vey";
 $pass = "Rizzhehe123";
 $charset = "utf8mb4";
 

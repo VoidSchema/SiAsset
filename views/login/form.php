@@ -1,42 +1,4 @@
-<?php
-// login.php
-if(session_status() === PHP_SESSION_NONE){
-    session_start();
-}
-
-
-
-$error = '';
-$user = $_POST['user'] ?? '';
-$pwd  = $_POST['pwd'] ?? '';
-
-if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    if (!$user || !$pwd) {
-        $error = "Username dan password wajib diisi!";
-    } else {
-        // Ambil user dari database
-        $stmt = $pdo->prepare("SELECT * FROM pegawai WHERE username = :user");
-        $stmt->execute(['user' => $user]);
-        $pegawai = $stmt->fetch(PDO::FETCH_ASSOC);
-
-        
-        if ($pegawai && $pwd === $pegawai['sandi']) { // plaintext, kalau di-hash pakai password_verify
-            $_SESSION['status'] = 'OKE';
-            $_SESSION['id_pegawai'] = $pegawai['id_pegawai'];
-            $_SESSION['username'] = $pegawai['username'];
-            $_SESSION['role'] = $pegawai['role'];
-            $_SESSION['nama'] = $pegawai['nama'];
-
-            echo "<script>window.location.href='/';</script>";
-            exit;
-        } else {
-            $error = "Username atau password salah!";
-        }
-    }
-}
-?>
-
-<!-- Form HTML -->
+<!-- Form Login (Logika ada di login.php) -->
 <div class="col-lg-6 login-form-section">
     <div class="form-wrapper">
         <div class="brand-icon"><i class="bi bi-hexagon-fill"></i></div>
@@ -44,19 +6,40 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
         <p class="text-muted mb-4">Selamat datang kembali! Silakan masukkan detail Anda.</p>
 
         <?php if($error): ?>
-            <div class="alert alert-danger"><?= htmlspecialchars($error) ?></div>
+            <div class="alert alert-danger d-flex align-items-center">
+                <i class="bi bi-exclamation-circle-fill me-2"></i>
+                <div><?= htmlspecialchars($error) ?></div>
+            </div>
         <?php endif; ?>
 
         <form method="post">
             <div class="mb-3">
                 <label class="form-label small fw-bold text-secondary">Username</label>
-                <input type="text" class="form-control" placeholder="username" name="user" value="<?= htmlspecialchars($user) ?>">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
+                    <input type="text" class="form-control bg-light border-start-0" 
+                           placeholder="Masukkan username" name="user" 
+                           value="<?= htmlspecialchars($user) ?>" required>
+                </div>
             </div>
             <div class="mb-3">  
                 <label class="form-label small fw-bold text-secondary">Password</label>
-                <input type="password" class="form-control" placeholder="password" name="pwd">
+                <div class="input-group">
+                    <span class="input-group-text bg-light border-end-0"><i class="bi bi-lock text-muted"></i></span>
+                    <input type="password" class="form-control bg-light border-start-0" 
+                           placeholder="Masukkan password" name="pwd" required>
+                </div>
             </div>
-            <input type="submit" class="btn btn-login w-100" value="Sign in" />
+            <div class="d-flex justify-content-between mb-4">
+                <div class="form-check">
+                    <input type="checkbox" class="form-check-input" id="remember">
+                    <label class="form-check-label small text-muted" for="remember">Ingat saya</label>
+                </div>
+                <a href="#" class="small text-primary text-decoration-none">Lupa password?</a>
+            </div>
+            <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">
+                Sign in <i class="bi bi-arrow-right ms-2"></i>
+            </button>
         </form>
     </div>
 </div>
