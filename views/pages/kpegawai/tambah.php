@@ -46,7 +46,16 @@ renderCardStart('Tambah Pegawai');
 
 if ($errors) renderAlert('danger', $errors);
 if ($success) {
-    renderAlert('success', ["Pegawai berhasil ditambahkan. <a href='?pg=kpegawai&fl=list' class='alert-link'>Kembali ke daftar</a>"]);
+    renderAlert(
+        'success',
+        'Pegawai berhasil ditambahkan.',
+        [
+            [
+                'label' => 'Kembali ke daftar',
+                'url' => '?pg=kpegawai&fl=list'
+            ]
+        ]
+    );
 }
 ?>
 
