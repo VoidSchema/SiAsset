@@ -3,7 +3,7 @@
 // Memastikan $page sudah di-set
 $page = $_GET['halaman'] ?? 'beranda';
 
-switch($page) {
+switch ($page) {
 
     // --- ADMIN INSTANSI ---
     case 'pegawai':

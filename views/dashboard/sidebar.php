@@ -1,6 +1,6 @@
 <aside id="sidebar">
     <div class="sidebar-header">
-        <div class="brand-logo"><i data-lucide="command"></i></div>
+        <div class="brand-logo"></div>
         <span class="brand-text">SiAsset</span>
     </div>
 

@@ -94,7 +94,16 @@ renderCardStart('Tambah Aset Baru');
 
 if ($errors) renderAlert('danger', $errors);
 if ($success) {
-    renderAlert('success', ["Aset berhasil ditambahkan. <a href='?pg=kaset&fl=list' class='alert-link'>Kembali ke daftar</a>"]);
+    renderAlert(
+        'success',
+        'Aset berhasil ditambahkan.',
+        [
+            [
+                'label' => 'Kembali ke daftar',
+                'url'   => '?pg=kaset&fl=list'
+            ]
+        ]
+    );
 }
 ?>
 

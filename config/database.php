@@ -1,8 +1,8 @@
 <?php
 $host = "localhost";
-$db   = "smartassets";
-$user = "vey";
-$pass = "Rizzhehe123";
+$db = "smartassets";
+$user = "root";
+$pass = "";
 $charset = "utf8mb4";
 
 $dsn = "mysql:host=$host;dbname=$db;charset=$charset";
@@ -13,8 +13,10 @@ try {
         PDO::ATTR_DEFAULT_FETCH_MODE => PDO::FETCH_ASSOC, // fetch array asoc
         PDO::ATTR_EMULATE_PREPARES => false, // gunakan prepared statement asli
     ]);
-   
-} catch (PDOException $e) {
+
+
+}
+catch (PDOException $e) {
     die("Koneksi gagal: " . $e->getMessage());
 }
 ?>

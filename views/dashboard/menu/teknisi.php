@@ -1,11 +1,12 @@
 <?php
-    switch($pg)
-    {
-        case'baru':$active_baru = 'active';break;
-            
-    }
+switch ($pg) {
+    case 'perbaikan':
+        $active_perbaikan = 'active';
+        break;
+
+}
 ?>
 
 
 <div class="nav-section-label">Teknisi Aset</div>
-<a href="?pg=baru&fl=list" class="nav-link-custom <?= $active_baru; ?>"><i data-lucide="Wrench"></i>  perbaruan</a>
+<a href="?pg=perbaikan&fl=list" class="nav-link-custom <?= $active_perbaikan; ?>"><i data-lucide="Wrench"></i>  perbaikan</a>
