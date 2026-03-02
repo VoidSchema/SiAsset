@@ -5,10 +5,26 @@ require_once 'config/database.php';
 
 // Cek apakah session 'status' sudah diset DAN tidak kosong
 if (isset($_SESSION['status']) && $_SESSION['status'] != '') {
+
+    // Ambil parameter navigasi
+    $pg = isset($_GET['pg']) ? $_GET['pg'] : '';
+    $fl = isset($_GET['fl']) ? $_GET['fl'] : '';
+
+    // Include controller SEBELUM view (supaya data siap untuk ditampilkan)
+    if ($pg !== '' && $fl !== '') {
+        $controllerFile = "controllers/pages/$pg/$fl.php";
+        if (file_exists($controllerFile)) {
+            include($controllerFile);
+        }
+    }
+
+    // Include view (dashboard + halaman)
     include('views/dashboard.php');
     exit;
+
 } else {
     include('views/login.php');
+    include("controllers/login/login.php");
     exit;
 }
 ?>

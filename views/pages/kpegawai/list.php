@@ -3,13 +3,7 @@ require_once 'views/components/card.php';
 require_once 'views/components/table.php';
 require_once 'views/components/search.php';
 
-$stmt = $pdo->query("
-    SELECT p.*, r.nama_role 
-    FROM pegawai p 
-    JOIN roles r ON p.id_role = r.id_role 
-    ORDER BY p.id_pegawai ASC
-");
-$pegawai = $stmt->fetchAll();
+// Data $pegawai sudah disiapkan oleh controller (controllers/pages/kpegawai/list.php)
 
 // Header content with search and add button
 ob_start();
@@ -100,4 +94,3 @@ searchInput.addEventListener('input', function() {
     }
 });
 </script>
-

@@ -3,8 +3,7 @@ require_once 'views/components/card.php';
 require_once 'views/components/table.php';
 require_once 'views/components/search.php';
 
-$stmt = $pdo->query("SELECT * FROM lokasi_aset ORDER BY id_lokasi ASC");
-$lokasi = $stmt->fetchAll();
+// Data $lokasi sudah disiapkan oleh controller
 
 // Header content with search and add button
 ob_start();
