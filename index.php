@@ -23,8 +23,9 @@ if (isset($_SESSION['status']) && $_SESSION['status'] != '') {
     exit;
 
 } else {
-    include('views/login.php');
     include("controllers/login/login.php");
+    include('views/login.php');
+
     exit;
 }
 ?>

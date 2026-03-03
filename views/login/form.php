@@ -4,22 +4,25 @@
         <div class="brand-icon"><i class="bi bi-hexagon-fill"></i></div>
         <h2 class="fw-bold text-dark mb-2">Masuk ke Akun</h2>
         <p class="text-muted mb-4">Selamat datang kembali! Silakan masukkan detail Anda.</p>
-
-        <?php if($error): ?>
+        <?php if(!empty($error)): ?>
             <div class="alert alert-danger d-flex align-items-center">
                 <i class="bi bi-exclamation-circle-fill me-2"></i>
-                <div><?= htmlspecialchars($error) ?></div>
+                <div><?= $error ?></div>
             </div>
+        <?php else: ?>
+            
         <?php endif; ?>
+        
 
         <form method="post">
             <div class="mb-3">
+                
                 <label class="form-label small fw-bold text-secondary">Username</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
                     <input type="text" class="form-control bg-light border-start-0" 
                            placeholder="Masukkan username" name="user" 
-                           value="<?= htmlspecialchars($user) ?>" required>
+                           required>
                 </div>
             </div>
             <div class="mb-3">  

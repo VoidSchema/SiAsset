@@ -16,7 +16,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
                        p.gender, p.no_hp, p.email, r.nama_role 
                 FROM pegawai p 
                 JOIN roles r ON p.id_role = r.id_role 
-                WHERE p.username = :user 
+                WHERE BINARY p.username = :user 
                 LIMIT 1
             ");
             $stmt->execute(['user' => $user]);
