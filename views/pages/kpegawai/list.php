@@ -3,14 +3,15 @@ require_once 'views/components/card.php';
 require_once 'views/components/table.php';
 require_once 'views/components/search.php';
 
-// Data $pegawai sudah disiapkan oleh controller (controllers/pages/kpegawai/list.php)
+// Data $pegawai diambil dari view_pegawai_aktif melalui controller
 
-// Header content with search and add button
+// Header content: Search & Add Button
 ob_start();
 ?>
 <div class="d-flex gap-2">
     <?php renderTableSearch('searchPegawai', 'Cari Pegawai...'); ?>
-    <a href="?pg=kpegawai&fl=tambah" class="btn btn-primary btn-sm px-3 shadow-sm">Tambah</a>
+    <?php renderButton("?pg=kpegawai&fl=tambah", "Tambah") ?>
+    
 </div>
 <?php
 $header_content = ob_get_clean();
@@ -24,47 +25,85 @@ renderTableStart('pegawaiTable', [
     ['label' => 'ID', 'class' => 'ps-4'],
     ['label' => 'Nama Pegawai'],
     ['label' => 'Username'],
+    ['label' => 'Gender'],
     ['label' => 'Role'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
 ]);
 ?>
 
 <?php foreach($pegawai as $p): 
-    $initials = strtoupper(substr($p['nama_lengkap'],0,1) . (isset(explode(" ",$p['nama_lengkap'])[1]) ? substr(explode(" ",$p['nama_lengkap'])[1],0,1) : ""));
+    // Logika Inisial Avatar
+    $words = explode(" ", $p['nama_lengkap']);
+    $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ""));
+    
+    // Warna badge dinamis berdasarkan Role
+    $badgeClass = match($p['jabatan']) {
+        'Admin'   => 'bg-danger',
+        'Manager' => 'bg-success',
+        'Teknisi' => 'bg-warning text-dark',
+        default   => 'bg-primary'
+    };
+
+    // Logika Gender
+    $isMale = ($p['gender'] == 'L');
+    $genderIcon = $isMale ? 'bi-gender-male' : 'bi-gender-female';
+    $genderText = $isMale ? 'Laki-laki' : 'Perempuan';
+    $genderColor = $isMale ? 'text-info' : 'text-danger';
 ?>
+
+
+
 <tr>
     <td class="ps-4"><span class="fw-bold small text-dark"><?= $p['id_pegawai'] ?></span></td>
     <td>
         <div class="d-flex align-items-center gap-2">
-            <div class="bg-primary bg-opacity-10 text-primary rounded-circle d-flex align-items-center justify-content-center fw-bold" style="width:32px; height:32px; font-size: 0.7rem;"><?= $initials ?></div>
+            <div class="<?= $badgeClass ?> bg-opacity-10 <?= str_contains($badgeClass, 'text-dark') ? '' : 'text-primary' ?> rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+                 style="width:32px; height:32px; font-size: 0.7rem; min-width: 32px;">
+                <?= $initials ?>
+            </div>
             <div>
                 <div class="fw-bold text-dark fs-6"><?= htmlspecialchars($p['nama_lengkap']) ?></div>
                 <div class="text-muted" style="font-size: 0.7rem;"><?= htmlspecialchars($p['email'] ?? '-') ?></div>
             </div>
         </div>
+        
     </td>
+
     <td class="text-secondary small"><?= htmlspecialchars($p['username']) ?></td>
+     <td>
+        <div class="d-flex align-items-center gap-1 small fw-medium <?= $genderColor ?>">
+            <i class="bi <?= $genderIcon ?>"></i>
+            <span><?= $genderText ?></span>
+        </div>
+    </td>
     <td>
-        <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 rounded-pill px-3">
-            <?= htmlspecialchars($p['nama_role']) ?>
+        <span class="badge <?= $badgeClass ?> bg-opacity-10 <?= str_contains($badgeClass, 'text-dark') ? 'text-dark' : 'text-primary' ?> border border-opacity-10 rounded-pill px-3">
+            <?= htmlspecialchars($p['jabatan']) ?>
         </span>
     </td>
     <td class="text-end pe-4">
         <div class="d-flex justify-content-end gap-2">
-            <a href="?pg=kpegawai&fl=edit&id=<?= $p['id_pegawai'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"><i class="bi bi-pencil-square"></i></a>
-            <a href="?pg=kpegawai&fl=reset&id=<?= $p['id_pegawai'] ?>" class="btn btn-sm text-warning bg-warning bg-opacity-10 border-0 rounded-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;"><i class="bi bi-key-fill"></i></a>
-            <a href="?pg=kpegawai&fl=hapus&id=<?= $p['id_pegawai'] ?>" class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2" style="width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center;" onclick="return confirm('Hapus pegawai ini?')"><i class="bi bi-trash"></i></a>
+            <a href="?pg=kpegawai&fl=edit&id=<?= $p['id_pegawai'] ?>" 
+               class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" 
+               title="Edit"><i class="bi bi-pencil-square"></i></a>
+            
+            <a href="?pg=kpegawai&fl=reset&id=<?= $p['id_pegawai'] ?>" 
+               class="btn btn-sm text-warning bg-warning bg-opacity-10 border-0 rounded-2 action-btn" 
+               title="Reset Password"><i class="bi bi-key-fill"></i></a>
+            
+            <a href="?pg=kpegawai&fl=hapus&id=<?= $p['id_pegawai'] ?>" 
+               class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
+               onclick="return confirm('Hapus pegawai <?= $p['nama_lengkap'] ?>?')" 
+               title="Hapus"><i class="bi bi-trash"></i></a>
         </div>
     </td>
 </tr>
 <?php endforeach; ?>
 
-<?php 
-renderTableEnd();
-?>
+<?php renderTableEnd(); ?>
 
 <div class="p-3 border-top d-flex justify-content-between align-items-center bg-white">
-    <span class="text-muted small ms-2">Menampilkan <?= count($pegawai) ?> Data</span>
+    <span class="text-muted small ms-2">Menampilkan <strong><?= count($pegawai) ?></strong> Data Pegawai</span>
     <nav>
         <ul class="pagination pagination-sm mb-0">
             <li class="page-item disabled"><a class="page-link border-0 bg-transparent" href="#">Prev</a></li>
@@ -76,21 +115,30 @@ renderTableEnd();
 
 <?php renderCardEnd(); ?>
 
-<script>
-const searchInput = document.getElementById('searchPegawai');
-const table = document.getElementById('pegawaiTable');
-const rows = table.tBodies[0].rows;
-
-searchInput.addEventListener('input', function() {
-    const filter = this.value.toLowerCase();
-    for (let row of rows) {
-        const nama = row.cells[1].innerText.toLowerCase();
-        const username = row.cells[2].innerText.toLowerCase();
-        if (nama.includes(filter) || username.includes(filter)) {
-            row.style.display = '';
-        } else {
-            row.style.display = 'none';
-        }
+<style>
+    .action-btn {
+        width: 32px; 
+        height: 32px; 
+        display: inline-flex; 
+        align-items: center; 
+        justify-content: center;
+        transition: all 0.2s;
     }
+    .action-btn:hover {
+        transform: translateY(-2px);
+        filter: brightness(0.9);
+    }
+</style>
+
+<script>
+// Search Client-side yang efisien
+document.getElementById('searchPegawai').addEventListener('input', function() {
+    const filter = this.value.toLowerCase();
+    const rows = document.querySelectorAll('#pegawaiTable tbody tr');
+    
+    rows.forEach(row => {
+        const text = row.innerText.toLowerCase();
+        row.style.display = text.includes(filter) ? '' : 'none';
+    });
 });
 </script>

@@ -118,3 +118,16 @@ SELECT
 FROM aset a
 JOIN kategori_aset k ON a.id_kategori = k.id_kategori
 JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi;
+
+CREATE VIEW view_profil_pegawai AS
+SELECT 
+    p.id_pegawai,
+    p.nama_lengkap,
+    r.nama_role AS jabatan,
+    p.username,
+    p.email,
+    p.no_hp,
+    p.gender,
+    p.created_at
+FROM pegawai p
+JOIN roles r ON p.id_role = r.id_role;

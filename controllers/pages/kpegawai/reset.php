@@ -24,9 +24,10 @@ if (isset($_POST['simpan'])) {
         echo "<div class='alert alert-danger'>Password belum dibuat!</div>";
     } else {
 
-        // ❌ Plaintext as requested
+        // Menggunakan password_hash untuk keamanan
+        $hashedPassword = password_hash($passwordBaru, PASSWORD_DEFAULT);
         $update = $pdo->prepare("UPDATE pegawai SET password = ? WHERE id_pegawai = ?");
-        $update->execute([$passwordBaru, $pegawai['id_pegawai']]);
+        $update->execute([$hashedPassword, $pegawai['id_pegawai']]);
 
         $sukses = true;
     }

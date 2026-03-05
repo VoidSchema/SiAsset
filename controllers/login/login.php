@@ -22,8 +22,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $stmt->execute(['user' => $user]);
             $pegawai = $stmt->fetch(PDO::FETCH_ASSOC);
 
-            // 3. Verifikasi Password PLAIN TEXT (tanpa hash)
-            if ($pegawai && $pwd === $pegawai['password']) {
+            // 3. Verifikasi Password menggunakan password_verify
+            // Cek apakah user ada dan password match dengan hash di DB
+            if ($pegawai && password_verify($pwd, $pegawai['password'])) {
                 // Set Session
                 $_SESSION['status']     = 'OKE';
                 $_SESSION['id_pegawai'] = $pegawai['id_pegawai'];

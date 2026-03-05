@@ -5,12 +5,16 @@
         <h2 class="fw-bold text-dark mb-2">Masuk ke Akun</h2>
         <p class="text-muted mb-4">Selamat datang kembali! Silakan masukkan detail Anda.</p>
         <?php if(!empty($error)): ?>
-            <div class="alert alert-danger d-flex align-items-center">
-                <i class="bi bi-exclamation-circle-fill me-2"></i>
-                <div><?= $error ?></div>
-            </div>
-        <?php else: ?>
-            
+            <script>
+                document.addEventListener('DOMContentLoaded', function() {
+                    Swal.fire({
+                        icon: 'error',
+                        title: 'Oops...',
+                        text: '<?= $error ?>',
+                        confirmButtonColor: '#0d6efd', // Warna biru primary Bootstrap
+                    });
+                });
+            </script>
         <?php endif; ?>
         
 

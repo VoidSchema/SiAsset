@@ -1,12 +1,7 @@
 <?php
 // Controller: kpegawai/list
-// Ambil data pegawai beserta role
+// Sekarang jauh lebih simpel tanpa JOIN manual
 
-$stmt = $pdo->query("
-    SELECT p.*, r.nama_role 
-    FROM pegawai p 
-    JOIN roles r ON p.id_role = r.id_role 
-    ORDER BY p.id_pegawai ASC
-");
+$stmt = $pdo->query("SELECT * FROM view_profil_pegawai ORDER BY id_pegawai ASC");
 $pegawai = $stmt->fetchAll();
 ?>

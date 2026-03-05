@@ -7,4 +7,14 @@ function renderTableSearch($id, $placeholder = 'Cari...') {
     </div>
     <?php
 }
+
+function renderButton($link, $title) {
+    ?>
+    <a href="<?= htmlspecialchars($link) ?>" class="btn btn-primary btn-sm px-3 shadow-sm">
+        <i class="bi bi-plus-lg me-1"></i> <?= htmlspecialchars($title) ?>
+    </a>
+    <?php
+}
+
 ?>
+

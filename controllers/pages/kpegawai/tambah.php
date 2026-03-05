@@ -35,8 +35,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     }
 
     if (empty($errors)) {
+        $hashed_password = password_hash($password, PASSWORD_DEFAULT);
         $stmt = $pdo->prepare("INSERT INTO pegawai (id_role, nama_lengkap, username, password, gender, no_hp, email) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$id_role, $nama_lengkap, $username, $password, $gender, $no_hp, $email]);
+        $stmt->execute([$id_role, $nama_lengkap, $username, $hashed_password, $gender, $no_hp, $email]);
         $success = true;
     }
 }

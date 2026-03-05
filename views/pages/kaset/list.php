@@ -10,9 +10,7 @@ ob_start();
 ?>
 <div class="d-flex gap-2">
     <?php renderTableSearch('searchAsset', 'Cari Aset...'); ?>
-    <a href="?pg=kaset&fl=tambah" class="btn btn-primary btn-sm px-3 shadow-sm rounded-pill">
-        <i class="bi bi-plus-lg me-1"></i>Tambah Aset
-    </a>
+    <?php renderButton("?pg=kaset&fl=tambah", "Tambah") ?>
 </div>
 <?php
 $header_content = ob_get_clean();
@@ -25,7 +23,8 @@ renderCardStart('Manajemen Aset Inventaris', [
 renderTableStart('assetTable', [
     ['label' => 'Aset & Identitas', 'class' => 'ps-4'],
     ['label' => 'Kategori & Lokasi'],
-    ['label' => 'Status & Kondisi'],
+    ['label' => 'Status'],
+    ['label' => 'Kondisi'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
 ]);
 ?>
@@ -67,7 +66,10 @@ renderTableStart('assetTable', [
                 <?= $a['status_aset'] ?>
             </span>
         </div>
-        <?php
+       
+    </td>
+    <td>
+             <?php
         $kondisi_class = match($a['kondisi_aset']) {
             'Sangat Baik', 'Baik' => 'text-success',
             'Rusak Ringan' => 'text-warning',
