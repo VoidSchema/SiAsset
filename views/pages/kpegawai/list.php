@@ -39,7 +39,7 @@ renderTableStart('pegawaiTable', [
     // Warna badge dinamis berdasarkan Role
     $badgeClass = match($p['jabatan']) {
         'Admin'   => 'bg-danger',
-        'Manager' => 'bg-success',
+        'Pengelola_asset' => 'bg-success',
         'Teknisi' => 'bg-warning text-dark',
         default   => 'bg-primary'
     };

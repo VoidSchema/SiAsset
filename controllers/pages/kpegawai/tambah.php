@@ -1,14 +1,6 @@
 <?php
 // Controller: kpegawai/tambah
-// Proses tambah pegawai baru
-
-// Fetch Roles for dropdown
-$stmtRoles = $pdo->query("SELECT * FROM roles ORDER BY nama_role ASC");
-$roles_raw = $stmtRoles->fetchAll();
-$roles_options = [];
-foreach($roles_raw as $r) {
-    $roles_options[$r['id_role']] = $r['nama_role'];
-}
+// Proses tambah pegawai baru (Default sebagai Staff)
 
 $errors = [];
 $success = false;
@@ -18,14 +10,15 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
     $username     = trim($_POST['username']);
     $password     = $_POST['password'];
     $gender       = $_POST['gender'];
-    $id_role      = $_POST['id_role'];
     $no_hp        = trim($_POST['no_hp']);
     $email        = trim($_POST['email']);
+
+    // SET DEFAULT ROLE: Asumsikan ID 1 adalah 'user' di tabel roles
+    $id_role_default = 5; 
 
     if (!$nama_lengkap) $errors[] = "Nama Lengkap wajib diisi.";
     if (!$username)     $errors[] = "Username wajib diisi.";
     if (!$password)     $errors[] = "Password wajib diisi.";
-    if (!$id_role)      $errors[] = "Role wajib dipilih.";
     if (!$gender)       $errors[] = "Gender wajib dipilih.";
 
     $stmt = $pdo->prepare("SELECT COUNT(*) FROM pegawai WHERE username = ?");
@@ -36,8 +29,9 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
 
     if (empty($errors)) {
         $hashed_password = password_hash($password, PASSWORD_DEFAULT);
+        // Insert menggunakan $id_role_default
         $stmt = $pdo->prepare("INSERT INTO pegawai (id_role, nama_lengkap, username, password, gender, no_hp, email) VALUES (?, ?, ?, ?, ?, ?, ?)");
-        $stmt->execute([$id_role, $nama_lengkap, $username, $hashed_password, $gender, $no_hp, $email]);
+        $stmt->execute([$id_role_default, $nama_lengkap, $username, $hashed_password, $gender, $no_hp, $email]);
         $success = true;
     }
 }

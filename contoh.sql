@@ -12,8 +12,10 @@ CREATE TABLE pegawai (
     username VARCHAR(50) UNIQUE NOT NULL,
     password VARCHAR(255) NOT NULL,
     gender ENUM('L', 'P'),
+    tempat_lahir VARCHAR(100),
+    tanggal_lahir DATE,
+    alamat TEXT,
     no_hp VARCHAR(20),
-    email VARCHAR(100),
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (id_role) REFERENCES roles(id_role)

@@ -3,16 +3,15 @@ require_once 'views/components/alert.php';
 require_once 'views/components/card.php';
 require_once 'views/components/form_elements.php';
 
-// Data $roles_options, $errors, $success sudah disiapkan oleh controller
-// (controllers/pages/kpegawai/tambah.php)
+// Data $errors dan $success disiapkan oleh controller di atas
 
-renderCardStart('Tambah Pegawai');
+renderCardStart('Tambah Pegawai Baru');
 
 if ($errors) renderAlert('danger', $errors);
 if ($success) {
     renderAlert(
         'success',
-        'Pegawai berhasil ditambahkan.',
+        'Pegawai berhasil ditambahkan sebagai Staff.',
         [
             [
                 'label' => 'Kembali ke daftar',
@@ -24,6 +23,7 @@ if ($success) {
 ?>
 
 <form method="POST">
+    
     <div class="row">
         <?php 
         renderInput('Nama Lengkap', 'nama_lengkap', 'text', $_POST['nama_lengkap'] ?? '', true);
@@ -34,22 +34,21 @@ if ($success) {
     <div class="row">
         <?php 
         renderInput('Password', 'password', 'password', '', true);
-        renderSelect('Role', 'id_role', $roles_options, $_POST['id_role'] ?? '', true, ['placeholder' => '-- Pilih Role --']);
+        renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $_POST['gender'] ?? '', true, ['placeholder' => '-- Pilih Gender --']);
         ?>
     </div>
 
     <div class="row">
         <?php 
-        renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $_POST['gender'] ?? '', true, ['placeholder' => '-- Pilih Gender --']);
         renderInput('No. HP', 'no_hp', 'text', $_POST['no_hp'] ?? '');
+        renderInput('Email', 'email', 'email', $_POST['email'] ?? '');
         ?>
     </div>
 
-    <div class="mb-0">
-        <?php renderInput('Email', 'email', 'email', $_POST['email'] ?? '', false, ['col' => 'col-md-12']); ?>
+    <div class="mt-3">
+        <?php renderSubmitButton('Simpan Pegawai', '?pg=kpegawai&fl=list'); ?>
     </div>
-
-    <?php renderSubmitButton('Simpan Pegawai', '?pg=kpegawai&fl=list'); ?>
+    
 </form>
 
 <?php renderCardEnd(); ?>
