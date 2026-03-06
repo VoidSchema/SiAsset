@@ -4,10 +4,51 @@ require_once 'views/components/card.php';
 
 $img = !empty($asset['img']) ? $asset['img'] : 'assets/img/no-image.png';
 $qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
+$full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . "/" . $qr_url;
 ?>
 
+<style>
+    .extra-small { font-size: 0.7rem; }
+    .min-h-100 { min-height: 100px; }
+
+    /* Pengaturan Khusus Cetak */
+    @media print {
+        /* Sembunyikan semua elemen di halaman kecuali printArea */
+        body * { 
+            visibility: hidden; 
+        }
+        
+        #printArea, #printArea * { 
+            visibility: visible; 
+        }
+
+        /* Membuat body menjadi container flex agar konten di tengah kertas */
+        body {
+            display: flex !important;
+            justify-content: center; /* Tengah horizontal */
+            align-items: center;     /* Tengah vertikal */
+            height: 100vh;           /* Tinggi penuh satu halaman */
+            margin: 0;
+            background: white;
+        }
+
+        #printArea {
+            position: absolute;
+            left: 50%;
+            top: 50%;
+            transform: translate(-50%, -50%);
+            display: block !important;
+            width: auto !important;
+        }
+
+        /* Menghilangkan header/footer otomatis dari browser */
+        @page {
+            margin: 0;
+        }
+    }
+</style>
+
 <div class="row g-4">
-    <!-- Quick Actions & QR Code -->
     <div class="col-lg-4">
         <?php renderCardStart('Aset QR Code'); ?>
         <div class="text-center mb-4">
@@ -51,7 +92,6 @@ $qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
         <?php renderCardEnd(); ?>
     </div>
 
-    <!-- Asset Main Information -->
     <div class="col-lg-8">
         <?php renderCardStart('Informasi Detail Aset'); ?>
         <div class="row align-items-center mb-4 pb-4 border-bottom">
@@ -142,22 +182,26 @@ $qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
     </div>
 </div>
 
-<!-- Print Only QR Section -->
 <div id="printArea" class="d-none">
-    <div style="text-align: center; padding: 50px; border: 2px dashed #ccc; border-radius: 20px; width: 300px; margin: 0 auto;">
-        <h2 style="font-family: sans-serif; margin-bottom: 20px;"><?= htmlspecialchars($asset['nama_aset']) ?></h2>
-        <div id="print-qrcode" style="margin-bottom: 20px;"></div>
-        <p style="font-family: monospace; font-size: 1.2rem; margin-top: 10px;"><?= $asset['kode_aset'] ?></p>
-        <p style="font-family: sans-serif; font-size: 0.8rem; color: #666;">SmartAsset Management System</p>
+    <div style="text-align: center; padding: 40px; border: 3px dashed #333; border-radius: 30px; width: 380px; background: white; margin: 0 auto;">
+        <h2 style="font-family: sans-serif; margin-bottom: 25px; color: #000; font-weight: bold;"><?= htmlspecialchars($asset['nama_aset']) ?></h2>
+        
+        <div style="display: flex; justify-content: center; margin-bottom: 20px;">
+            <div id="print-qrcode"></div>
+        </div>
+        
+        <p style="font-family: 'Courier New', Courier, monospace; font-size: 1.5rem; font-weight: bold; margin: 10px 0; letter-spacing: 2px;"><?= $asset['kode_aset'] ?></p>
+        <hr style="border: 1px solid #eee; margin: 15px 0;">
+        <p style="font-family: sans-serif; font-size: 0.8rem; color: #666; text-transform: uppercase; letter-spacing: 1px;">SmartAsset Management System</p>
     </div>
 </div>
 
-<!-- QR Code Library -->
 <script src="https://cdnjs.cloudflare.com/ajax/libs/qrcodejs/1.0.0/qrcode.min.js"></script>
 <script>
-    // Initialize QR Code
+    // Data URL untuk QR
     const qrText = "<?= $full_url ?>";
     
+    // QR di layar Detail
     new QRCode(document.getElementById("qrcode"), {
         text: qrText,
         width: 180,
@@ -167,7 +211,7 @@ $qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
         correctLevel: QRCode.CorrectLevel.H
     });
 
-    // Initialize Print QR Code
+    // QR di area Cetak
     new QRCode(document.getElementById("print-qrcode"), {
         text: qrText,
         width: 250,
@@ -178,23 +222,23 @@ $qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
     });
 
     function printQR() {
-        const printContent = document.getElementById('printArea').innerHTML;
+        const printContent = document.getElementById('printArea');
         const originalContent = document.body.innerHTML;
-        
-        document.body.innerHTML = printContent;
+
+        // Gunakan metode clone agar elemen asli tidak rusak
+        const contentClone = printContent.cloneNode(true);
+        contentClone.classList.remove('d-none');
+
+        // Ganti isi body sementara untuk printing
+        document.body.innerHTML = '';
+        document.body.appendChild(contentClone);
+
         window.print();
+
+        // Kembalikan ke tampilan semula
         document.body.innerHTML = originalContent;
-        // Re-initialize scripts if needed or just reload
+        
+        // Reload diperlukan untuk re-inisialisasi event listener JavaScript
         location.reload(); 
     }
 </script>
-
-<style>
-    .extra-small { font-size: 0.7rem; }
-    .min-h-100 { min-height: 100px; }
-    @media print {
-        body * { visibility: hidden; }
-        #printArea, #printArea * { visibility: visible; }
-        #printArea { position: absolute; left: 0; top: 0; display: block !important; }
-    }
-</style>

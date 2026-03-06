@@ -1,74 +1,69 @@
+<?php
+require_once 'views/components/alert.php';
+require_once 'views/components/card.php';
+require_once 'views/components/form_elements.php';
 
+renderCardStart('Edit Pegawai');
 
-<div class="card border-0 shadow-sm rounded-3 overflow-hidden p-4">
-    <h5 class="mb-3">Edit Pegawai</h5>
+if ($errors) renderAlert('danger', $errors);
+if ($success) {
+    renderAlert(
+        'success',
+        'Data pegawai berhasil diperbarui.',
+        [
+            [
+                'label' => 'Kembali ke daftar',
+                'url' => '?pg=kpegawai&fl=list'
+            ]
+        ]
+    );
+}
+?>
 
-    <?php if($errors): ?>
-        <div class="alert alert-danger">
-            <ul class="mb-0">
-                <?php foreach($errors as $e): ?>
-                    <li><?= htmlspecialchars($e) ?></li>
+<form method="POST">
+    <div class="row">
+        <?php 
+        renderInput('Nama Lengkap', 'nama_lengkap', 'text', $pegawai['nama_lengkap'], true);
+        renderInput('Username', 'username', 'text', $pegawai['username'], false, ['attr' => 'readonly disabled', 'placeholder' => 'Username tidak dapat diubah']);
+        ?>
+    </div>
+
+    <div class="row">
+        <div class="col-md-6 mb-3">
+            <label class="form-label small fw-bold text-secondary">Role</label>
+            <select name="id_role" class="form-select shadow-none" required>
+                <option value="">-- Pilih Role --</option>
+                <?php foreach($rolesArr as $r): ?>
+                    <option value="<?= $r['id_role'] ?>" <?= $pegawai['id_role'] == $r['id_role'] ? 'selected' : '' ?>>
+                        <?= htmlspecialchars($r['nama_role']) ?>
+                    </option>
                 <?php endforeach; ?>
-            </ul>
+            </select>
         </div>
-    <?php endif; ?>
+        <?php 
+        renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $pegawai['gender'], true, ['placeholder' => '-- Pilih Gender --']);
+        ?>
+    </div>
 
-    <?php if($success): ?>
-        <div class="alert alert-success">
-            Data pegawai berhasil diperbarui. <a href="?pg=kpegawai&fl=list">Kembali ke daftar</a>
-        </div>
-    <?php endif; ?>
+    <div class="row">
+        <?php 
+        renderInput('No. HP', 'no_hp', 'text', $pegawai['no_hp'] ?? '');
+        renderInput('Tempat Lahir', 'tempat_lahir', 'text', $pegawai['tempat_lahir'] ?? '');
+        ?>
+    </div>
 
-    <form method="POST">
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label">Nama Lengkap</label>
-                <input type="text" name="nama_lengkap" class="form-control" required value="<?= htmlspecialchars($pegawai['nama_lengkap']) ?>">
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label">Username</label>
-                <input type="text" name="username" class="form-control" required value="<?= htmlspecialchars($pegawai['username']) ?>">
-            </div>
-        </div>
+    <div class="row">
+        <?php 
+        renderInput('Tanggal Lahir', 'tanggal_lahir', 'date', $pegawai['tanggal_lahir'] ?? '');
+        renderInput('Alamat', 'alamat', 'text', $pegawai['alamat'] ?? '');
+        ?>
+    </div>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label">Role</label>
-                <select name="id_role" class="form-select" required>
-                    <option value="">-- Pilih Role --</option>
-                    <?php foreach($rolesArr as $r): ?>
-                        <option value="<?= $r['id_role'] ?>" <?= $pegawai['id_role'] == $r['id_role'] ? 'selected' : '' ?>>
-                            <?= htmlspecialchars($r['nama_role']) ?>
-                        </option>
-                    <?php endforeach; ?>
-                </select>
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label">Gender</label>
-                <select name="gender" class="form-select" required>
-                    <option value="">-- Pilih Gender --</option>
-                    <option value="L" <?= $pegawai['gender'] == 'L' ? 'selected' : '' ?>>Laki-laki</option>
-                    <option value="P" <?= $pegawai['gender'] == 'P' ? 'selected' : '' ?>>Perempuan</option>
-                </select>
-            </div>
-        </div>
+    <div class="mt-3">
+        <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">Simpan Perubahan</button>
+        <a href="?pg=kpegawai&fl=list" class="btn btn-outline-secondary px-4">Batal</a>
+        <a href="?pg=kpegawai&fl=reset&id=<?= $pegawai['id_pegawai'] ?>" class="btn btn-warning px-4">Reset Password</a>
+    </div>
+</form>
 
-        <div class="row">
-            <div class="col-md-6 mb-3">
-                <label class="form-label">No. HP</label>
-                <input type="text" name="no_hp" class="form-control" value="<?= htmlspecialchars($pegawai['no_hp'] ?? '') ?>">
-            </div>
-            <div class="col-md-6 mb-3">
-                <label class="form-label">Email</label>
-                <input type="email" name="email" class="form-control" value="<?= htmlspecialchars($pegawai['email'] ?? '') ?>">
-            </div>
-        </div>
-
-        <div class="mt-3">
-            <button type="submit" class="btn btn-success px-4 fw-bold shadow-sm">Simpan Perubahan</button>
-            <a href="?pg=kpegawai&fl=list" class="btn btn-outline-secondary px-4">Batal</a>
-            <a href="?pg=kpegawai&fl=reset&id=<?= $pegawai['id_pegawai'] ?>" class="btn btn-warning px-4">Reset Password</a>
-        </div>
-    </form>
-</div>
-
+<?php renderCardEnd(); ?>

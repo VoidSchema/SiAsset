@@ -25,28 +25,21 @@ $success = false;
 
 // Jika form disubmit
 if ($_SERVER['REQUEST_METHOD'] === 'POST') {
-    $nama_lengkap = trim($_POST['nama_lengkap']);
-    $username     = trim($_POST['username']);
-    $gender       = $_POST['gender'];
-    $id_role      = $_POST['id_role'];
-    $no_hp        = trim($_POST['no_hp']);
-    $email        = trim($_POST['email']);
+    $nama_lengkap  = trim($_POST['nama_lengkap']);
+    $gender        = $_POST['gender'];
+    $id_role       = $_POST['id_role'];
+    $no_hp         = trim($_POST['no_hp']);
+    $tempat_lahir  = trim($_POST['tempat_lahir']);
+    $tanggal_lahir = trim($_POST['tanggal_lahir']);
+    $alamat        = trim($_POST['alamat']);
 
     // Validasi
     if (!$nama_lengkap) $errors[] = "Nama Lengkap wajib diisi.";
-    if (!$username)     $errors[] = "Username wajib diisi.";
     if (!$id_role)      $errors[] = "Role wajib dipilih.";
 
-    // Cek username unik (kecuali user ini sendiri)
-    $stmt = $pdo->prepare("SELECT COUNT(*) FROM pegawai WHERE username = ? AND id_pegawai != ?");
-    $stmt->execute([$username, $id]);
-    if ($stmt->fetchColumn() > 0) {
-        $errors[] = "Username sudah digunakan oleh pegawai lain.";
-    }
-
     if (empty($errors)) {
-        $stmt = $pdo->prepare("UPDATE pegawai SET id_role = ?, nama_lengkap = ?, username = ?, gender = ?, no_hp = ?, email = ? WHERE id_pegawai = ?");
-        $stmt->execute([$id_role, $nama_lengkap, $username, $gender, $no_hp, $email, $id]);
+        $stmt = $pdo->prepare("UPDATE pegawai SET id_role = ?, nama_lengkap = ?, gender = ?, no_hp = ?, tempat_lahir = ?, tanggal_lahir = ?, alamat = ? WHERE id_pegawai = ?");
+        $stmt->execute([$id_role, $nama_lengkap, $gender, $no_hp ?: null, $tempat_lahir ?: null, $tanggal_lahir ?: null, $alamat ?: null, $id]);
         $success = true;
 
         // Refresh data dari database (termasuk join role untuk session)

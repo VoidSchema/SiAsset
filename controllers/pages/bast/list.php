@@ -8,7 +8,6 @@ $query = "
         p.catatan,
         peg_peminjam.nama_lengkap AS nama_peminjam,
         peg_peminjam.no_hp AS hp_peminjam,
-        peg_peminjam.email AS email_peminjam,
         peg_pemberi.nama_lengkap AS nama_penyerah
     FROM peminjaman p
     LEFT JOIN pegawai peg_peminjam ON p.id_pegawai_peminjam = peg_peminjam.id_pegawai

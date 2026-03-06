@@ -3,7 +3,7 @@ require_once 'views/components/card.php';
 require_once 'views/components/table.php';
 require_once 'views/components/search.php';
 
-// Data $pegawai diambil dari view_pegawai_aktif melalui controller
+// Data $pegawai diambil dari view_profil_pegawai melalui controller
 
 // Header content: Search & Add Button
 ob_start();
@@ -24,8 +24,9 @@ renderCardStart('Kelola Pegawai', [
 renderTableStart('pegawaiTable', [
     ['label' => 'ID', 'class' => 'ps-4'],
     ['label' => 'Nama Pegawai'],
-    ['label' => 'Username'],
+    ['label' => 'Alamat'],
     ['label' => 'Gender'],
+    ['label' => 'No. HP'],
     ['label' => 'Role'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
 ]);
@@ -51,8 +52,6 @@ renderTableStart('pegawaiTable', [
     $genderColor = $isMale ? 'text-info' : 'text-danger';
 ?>
 
-
-
 <tr>
     <td class="ps-4"><span class="fw-bold small text-dark"><?= $p['id_pegawai'] ?></span></td>
     <td>
@@ -63,19 +62,20 @@ renderTableStart('pegawaiTable', [
             </div>
             <div>
                 <div class="fw-bold text-dark fs-6"><?= htmlspecialchars($p['nama_lengkap']) ?></div>
-                <div class="text-muted" style="font-size: 0.7rem;"><?= htmlspecialchars($p['email'] ?? '-') ?></div>
+                <small class="text-primary font-monospace">@<?= htmlspecialchars($p['username']) ?></small>
             </div>
         </div>
         
     </td>
 
-    <td class="text-secondary small"><?= htmlspecialchars($p['username']) ?></td>
+    <td class="text-muted" style="font-size: 0.7rem;"><?= htmlspecialchars($p['alamat'] ?? '-') ?></td>
      <td>
         <div class="d-flex align-items-center gap-1 small fw-medium <?= $genderColor ?>">
             <i class="bi <?= $genderIcon ?>"></i>
             <span><?= $genderText ?></span>
         </div>
     </td>
+    <td class="text-secondary small"><?= htmlspecialchars($p['no_hp'] ?? '-') ?></td>
     <td>
         <span class="badge <?= $badgeClass ?> bg-opacity-10 <?= str_contains($badgeClass, 'text-dark') ? 'text-dark' : 'text-primary' ?> border border-opacity-10 rounded-pill px-3">
             <?= htmlspecialchars($p['jabatan']) ?>

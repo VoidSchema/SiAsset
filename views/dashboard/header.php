@@ -25,15 +25,6 @@ $username = $_SESSION['username'] ?? '';
     </div>
 
     <div class="d-flex align-items-center gap-4">
-        <div class="d-none d-md-block text-muted cursor-pointer hover-dark">
-            <i data-lucide="search" size="20"></i>
-        </div>
-        
-        <div class="position-relative cursor-pointer">
-            <i data-lucide="bell" size="20" class="text-muted"></i>
-            <span class="position-absolute top-0 start-100 translate-middle p-1 bg-danger border border-light rounded-circle"></span>
-        </div>
-
         <div class="dropdown">
             <div class="d-flex align-items-center gap-3 cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                 <div class="text-end d-none d-sm-block">

@@ -13,7 +13,7 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             // 2. Query: mengambil data pegawai & role sesuai contoh.sql
             $stmt = $pdo->prepare("
                 SELECT p.id_pegawai, p.nama_lengkap, p.username, p.password, 
-                       p.gender, p.no_hp, p.email, r.nama_role 
+                       p.gender, p.no_hp, r.nama_role 
                 FROM pegawai p 
                 JOIN roles r ON p.id_role = r.id_role 
                 WHERE BINARY p.username = :user 

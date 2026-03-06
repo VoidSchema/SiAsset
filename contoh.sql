@@ -127,9 +127,10 @@ SELECT
     p.nama_lengkap,
     r.nama_role AS jabatan,
     p.username,
-    p.email,
     p.no_hp,
     p.gender,
+    p.tempat_lahir,
+    p.alamat,
     p.created_at
 FROM pegawai p
 JOIN roles r ON p.id_role = r.id_role;

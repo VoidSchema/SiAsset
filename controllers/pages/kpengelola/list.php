@@ -22,7 +22,7 @@ $staffList = $stmtStaff->fetchAll(PDO::FETCH_ASSOC);
 // 3. Ambil list pengelola (id_role != 1) + data lengkap untuk edit
 // ============================
 $stmtPengelola = $pdo->prepare("
-    SELECT p.id_pegawai, p.nama_lengkap, p.username, p.gender, p.no_hp, p.email, p.id_role, r.nama_role
+    SELECT p.id_pegawai, p.nama_lengkap, p.username, p.gender, p.no_hp, p.id_role, r.nama_role
     FROM pegawai p
     JOIN roles r ON p.id_role = r.id_role
     WHERE p.id_role != 5

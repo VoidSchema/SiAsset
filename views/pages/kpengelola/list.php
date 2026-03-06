@@ -166,7 +166,7 @@ require_once 'views/components/modal.php';
                     <h5 class="fw-bold">Cabut Akses?</h5>
                     <p class="text-muted small" id="modalHapusRoleMessage"></p>
                     <input type="hidden" name="pegawai_id" id="modalHapusRolePegawaiId">
-                    <input type="hidden" name="revoke_access" value="1">
+                    <input type="hidden" name="hapus_role" value="1">
                 </div>
                 <div class="modal-footer border-0 p-3 pt-0 justify-content-center">
                     <button type="button" class="btn btn-light rounded-3" data-bs-dismiss="modal">Batal</button>
