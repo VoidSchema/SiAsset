@@ -18,11 +18,8 @@
                 });
             </script>
         <?php endif; ?>
-        
-
         <form method="post">
             <div class="mb-3">
-                
                 <label class="form-label small fw-bold text-secondary">Username</label>
                 <div class="input-group">
                     <span class="input-group-text bg-light border-end-0"><i class="bi bi-person text-muted"></i></span>
