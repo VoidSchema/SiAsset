@@ -132,5 +132,5 @@ SELECT
     p.tempat_lahir,
     p.alamat,
     p.created_at
-FROM pegawai p
+FROM pegawai py
 JOIN roles r ON p.id_role = r.id_role;
