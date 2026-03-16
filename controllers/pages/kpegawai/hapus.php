@@ -9,19 +9,18 @@ $id = (int)$_GET['id'];
 
 
 try {
-    // Hapus pegawai
-    $stmt = $pdo->prepare("DELETE FROM pegawai WHERE id_pegawai = ?");
+    // Soft delete: ubah status pegawai menjadi Tidak Aktif
+    $stmt = $pdo->prepare("UPDATE pegawai SET status_pegawai = 'Tidak Aktif' WHERE id_pegawai = ?");
     $stmt->execute([$id]);
 
     // Redirect ke halaman list
-    if( $stmt->rowCount() > 0) {
-         echo "<script>window.location.href='?pg=kpegawai&fl=list';</script>";
-         exit;
+    if ($stmt->rowCount() > 0) {
+        echo "<script>window.location.href='?pg=kpegawai&fl=list';</script>";
+        exit;
     }
-   
-    
+
 } catch (PDOException $e) {
-    die("Gagal menghapus pegawai: " . $e->getMessage());
+    die("Gagal menonaktifkan pegawai: " . $e->getMessage());
 }
 
 ?>

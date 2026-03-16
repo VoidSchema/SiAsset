@@ -91,7 +91,7 @@
             <?php else: ?>
 
                 <!-- FORM RESET -->
-                <form method="post">
+                <form method="post" id="formResetPassword">
 
                     <!-- Password Input -->
                     <div class="mb-3">
@@ -105,6 +105,7 @@
                                    name="passwordBaru"
                                    class="form-control"
                                    placeholder="Klik tombol Random..."
+                                   required
                                    readonly>
 
                             <!-- Random Button -->
@@ -145,6 +146,26 @@
 <!-- JS Random + Print -->
 <!-- ================================ -->
 <script>
+
+document.getElementById('formResetPassword').addEventListener('submit', function(e) {
+    let passwordInput = document.getElementById("passwordBaru").value;
+
+    // Jika input password masih kosong
+    if (passwordInput === "" || passwordInput === null) {
+        // Hentikan proses submit form
+        e.preventDefault(); 
+
+        // Tampilkan SweetAlert
+        Swal.fire({
+            icon: 'warning',
+            title: 'Oops...',
+            text: 'Anda belum membuat password baru!',
+            footer: 'Silahkan klik tombol 🎲 Random terlebih dahulu.',
+            confirmButtonColor: '#ffc107', 
+        });
+    }
+});
+
 function generatePassword() {
     let chars = "abcdefghijklmnopqrstuvwxyzABCDEFGHIJKLMNOPQRSTUVWXYZ0123456789";
     let password = "";

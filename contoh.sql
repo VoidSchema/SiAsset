@@ -16,6 +16,7 @@ CREATE TABLE pegawai (
     tanggal_lahir DATE,
     alamat TEXT,
     no_hp VARCHAR(20),
+    status_pegawai ENUM('Aktif', 'Tidak Aktif') DEFAULT 'Aktif',
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
     updated_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP ON UPDATE CURRENT_TIMESTAMP,
     FOREIGN KEY (id_role) REFERENCES roles(id_role)
@@ -128,9 +129,10 @@ SELECT
     r.nama_role AS jabatan,
     p.username,
     p.no_hp,
+    p.status_pegawai, -- Kolom baru dimasukkan ke sini
     p.gender,
     p.tempat_lahir,
     p.alamat,
     p.created_at
-FROM pegawai py
+FROM pegawai p
 JOIN roles r ON p.id_role = r.id_role;

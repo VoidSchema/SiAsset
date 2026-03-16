@@ -28,6 +28,7 @@ renderTableStart('pegawaiTable', [
     ['label' => 'Gender'],
     ['label' => 'No. HP'],
     ['label' => 'Role'],
+    ['label' => 'Status'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
 ]);
 ?>
@@ -81,6 +82,16 @@ renderTableStart('pegawaiTable', [
             <?= htmlspecialchars($p['jabatan']) ?>
         </span>
     </td>
+    <td>
+        <?php
+            $isAktif = ($p['status_pegawai'] ?? 'Aktif') === 'Aktif';
+            $statusBadge = $isAktif ? 'bg-success' : 'bg-secondary';
+            $statusText = $isAktif ? 'Aktif' : 'Tidak Aktif';
+        ?>
+        <span class="badge <?= $statusBadge ?> bg-opacity-10 <?= $isAktif ? 'text-success' : 'text-secondary' ?> border border-opacity-10 rounded-pill px-3">
+            <i class="bi <?= $isAktif ? 'bi-check-circle-fill' : 'bi-x-circle-fill' ?> me-1"></i><?= $statusText ?>
+        </span>
+    </td>
     <td class="text-end pe-4">
         <div class="d-flex justify-content-end gap-2">
             <a href="?pg=kpegawai&fl=edit&id=<?= $p['id_pegawai'] ?>" 
@@ -91,10 +102,17 @@ renderTableStart('pegawaiTable', [
                class="btn btn-sm text-warning bg-warning bg-opacity-10 border-0 rounded-2 action-btn" 
                title="Reset Password"><i class="bi bi-key-fill"></i></a>
             
-            <a href="?pg=kpegawai&fl=hapus&id=<?= $p['id_pegawai'] ?>" 
+            <?php if ($isAktif): ?>
+            <button type="button"
                class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
-               onclick="return confirm('Hapus pegawai <?= $p['nama_lengkap'] ?>?')" 
-               title="Hapus"><i class="bi bi-trash"></i></a>
+               onclick="hapusPegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES) ?>')" 
+               title="Nonaktifkan"><i class="bi bi-trash"></i></button>
+            <?php else: ?>
+            <button type="button"
+               class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" 
+               onclick="restorePegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES) ?>')" 
+               title="Restore"><i class="bi bi-arrow-counterclockwise"></i></button>
+            <?php endif; ?>
         </div>
     </td>
 </tr>
@@ -141,4 +159,46 @@ document.getElementById('searchPegawai').addEventListener('input', function() {
         row.style.display = text.includes(filter) ? '' : 'none';
     });
 });
+
+// Nonaktifkan pegawai dengan SweetAlert2
+function hapusPegawai(id, nama) {
+    Swal.fire({
+        title: 'Nonaktifkan Pegawai?',
+        html: `Status pegawai <strong>${nama}</strong> akan diubah menjadi <span class="badge bg-secondary">Tidak Aktif</span>`,
+        icon: 'warning',
+        showCancelButton: true,
+        confirmButtonColor: '#dc3545',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="bi bi-trash me-1"></i> Ya, Nonaktifkan!',
+        cancelButtonText: 'Batal',
+        customClass: {
+            popup: 'rounded-4'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '?pg=kpegawai&fl=hapus&id=' + id;
+        }
+    });
+}
+
+// Restore pegawai dengan SweetAlert2
+function restorePegawai(id, nama) {
+    Swal.fire({
+        title: 'Restore Pegawai?',
+        html: `Status pegawai <strong>${nama}</strong> akan diubah menjadi <span class="badge bg-success">Aktif</span>`,
+        icon: 'question',
+        showCancelButton: true,
+        confirmButtonColor: '#198754',
+        cancelButtonColor: '#6c757d',
+        confirmButtonText: '<i class="bi bi-arrow-counterclockwise me-1"></i> Ya, Restore!',
+        cancelButtonText: 'Batal',
+        customClass: {
+            popup: 'rounded-4'
+        }
+    }).then((result) => {
+        if (result.isConfirmed) {
+            window.location.href = '?pg=kpegawai&fl=restore&id=' + id;
+        }
+    });
+}
 </script>

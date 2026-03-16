@@ -23,6 +23,7 @@
     <link rel="stylesheet" href="assets/css/dashboard.css">
     <link rel="icon" href="../assets/img/ico.ico" type="image/x-icon">
     <script src="https://unpkg.com/lucide@latest"></script>
+    <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
 </head>
 <body>
 

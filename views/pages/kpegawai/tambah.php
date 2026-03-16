@@ -7,18 +7,43 @@ require_once 'views/components/form_elements.php';
 
 renderCardStart('Tambah Pegawai Baru');
 
-if ($errors) renderAlert('danger', $errors);
+if ($errors) { echo " <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            Swal.fire({
+                icon: 'error',
+                title: 'Gagal',
+                html: 'Pegawai gagal ditambahkan. Silakan coba lagi.',
+                confirmButtonText: 'Kembali',
+                confirmButtonColor: '#dc3545'
+            }).then((result) => {
+                if (result.isConfirmed) {
+                    window.location.href = '?pg=kpegawai&fl=tambah';
+                }
+            });
+        });
+        </script>
+        ";
+};
 if ($success) {
-    renderAlert(
-        'success',
-        'Pegawai berhasil ditambahkan. Username: ' . '<strong>' . htmlspecialchars($generated_username) . '</strong>',
-        [
-            [
-                'label' => 'Kembali ke daftar',
-                'url' => '?pg=kpegawai&fl=list'
-            ]
-        ]
-    );
+    $username = htmlspecialchars($generated_username); 
+    echo "
+    <script>
+    document.addEventListener('DOMContentLoaded', function () {
+        Swal.fire({
+            icon: 'success',
+            title: 'Berhasil',
+            html: 'Pegawai berhasil ditambahkan. Username: <strong>$username</strong>',
+            confirmButtonText: 'Tutup',
+            confirmButtonColor: '#0d6efd',
+            showCloseButton: true,
+            didClose: () => {
+                const form = document.querySelector('form');
+                if (form) form.reset(); 
+            }
+        });
+    });
+    </script>
+    ";
 }
 ?>
 
