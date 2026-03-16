@@ -50,7 +50,7 @@ require_once 'views/components/modal.php';
                                 <select name="id_role" class="form-select border-0 shadow-none" required>
                                     <option value="" disabled selected>Pilih otoritas...</option>
                                     <?php foreach ($allRoles as $r): ?>
-                                        <?php if($r['id_role'] != 1): ?>
+                                        <?php if($r['id_role'] != 5): ?>
                                             <option value="<?= $r['id_role'] ?>">
                                                 <?= htmlspecialchars(strtoupper($r['nama_role'])) ?>
                                             </option>
@@ -197,7 +197,7 @@ require_once 'views/components/modal.php';
                         <label class="form-label small fw-bold text-secondary">PILIH ROLE BARU</label>
                         <select name="id_role" id="editRoleSelect" class="form-select bg-light border-0 py-2" required>
                             <?php foreach ($allRoles as $r): ?>
-                                <?php if($r['id_role'] != 1): ?>
+                                <?php if($r['id_role'] != 5): ?>
                                     <option value="<?= $r['id_role'] ?>"><?= strtoupper($r['nama_role']) ?></option>
                                 <?php endif; ?>
                             <?php endforeach; ?>
