@@ -49,6 +49,7 @@ CREATE TABLE aset (
     img VARCHAR(255), -- Menyimpan path gambar (misal: /assets/img/laptop-01.jpg)
     status_aset ENUM('Tersedia', 'Dipinjam', 'Maintenance', 'Dihapuskan') DEFAULT 'Tersedia',
     kondisi_aset ENUM('Sangat Baik', 'Baik', 'Rusak Ringan', 'Rusak Berat') DEFAULT 'Baik',
+    is_active BOOLEAN DEFAULT TRUE,
     harga_perolehan DECIMAL(15,2),
     tgl_perolehan DATE,
     created_at TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
@@ -97,30 +98,56 @@ CREATE TABLE maintenance_aset (
 -- 8. Transaksi Penghapusan (Disposal)
 CREATE TABLE penghapusan_aset (
     id_hapus INT PRIMARY KEY AUTO_INCREMENT,
+    no_bast_penghapusan VARCHAR(100) UNIQUE, -- Nomor referensi internal
+    id_pegawai_eksekutor INT, -- Admin yang mengajukan
+    id_pegawai_penyetuju INT NULL, -- Manajer yang menyetujui
+    tgl_penghapusan DATETIME DEFAULT CURRENT_TIMESTAMP,
+    alasan_umum TEXT, -- Misal: "Pembersihan Gudang Akhir Tahun"
+    status_penghapusan ENUM('Pengajuan', 'Disetujui', 'Ditolak') DEFAULT 'Pengajuan',
+    FOREIGN KEY (id_pegawai_eksekutor) REFERENCES pegawai(id_pegawai),
+    FOREIGN KEY (id_pegawai_penyetuju) REFERENCES pegawai(id_pegawai)
+);
+
+CREATE TABLE penghapusan_detail (
+    id_detail_hapus INT PRIMARY KEY AUTO_INCREMENT,
+    id_hapus INT,
     id_aset INT,
-    id_pegawai_eksekutor INT,
-    tgl_penghapusan DATE,
-    alasan_penghapusan TEXT, -- Misal: Rusak Total, Dijual, atau Hibah
-    metode_penghapusan VARCHAR(100),
-    FOREIGN KEY (id_aset) REFERENCES aset(id_aset),
-    FOREIGN KEY (id_pegawai_eksekutor) REFERENCES pegawai(id_pegawai)
+    kondisi_akhir VARCHAR(100), -- Misal: "Rusak Total", "Hilang", "Dijual"
+    catatan_detail TEXT, 
+    FOREIGN KEY (id_hapus) REFERENCES penghapusan_aset(id_hapus) ON DELETE CASCADE,
+    FOREIGN KEY (id_aset) REFERENCES aset(id_aset)
+);
+
+-- 9 Bast
+CREATE TABLE bast (
+    id_bast INT PRIMARY KEY AUTO_INCREMENT,
+    no_bast VARCHAR(100) UNIQUE NOT NULL, -- Contoh: BAST/2026/03/001
+    tipe_bast ENUM('Peminjaman', 'Penghapusan') NOT NULL,
+    id_referensi INT NOT NULL, -- Menyimpan id_pinjam atau id_hapus
+    id_pegawai_petugas INT, -- Admin yang memproses/menandatangani
+    tgl_dibuat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
+    catatan_kondisi TEXT, -- Catatan tambahan saat serah terima
+    FOREIGN KEY (id_pegawai_petugas) REFERENCES pegawai(id_pegawai)
 );
 
 -- Views 
 
 -- View untuk melihat status aset secara real-time
-CREATE VIEW view_laporan_aset_lengkap AS
+CREATE OR REPLACE VIEW view_laporan_aset_lengkap AS
 SELECT 
+    a.id_aset,
     a.kode_aset,
     a.nama_aset,
     k.nama_kategori,
     l.nama_lokasi,
     a.status_aset,
     a.kondisi_aset,
-    a.img as foto_aset
+    a.is_active,
+    a.img AS foto_aset
 FROM aset a
 JOIN kategori_aset k ON a.id_kategori = k.id_kategori
-JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi;
+JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+WHERE a.is_active = TRUE;
 
 CREATE VIEW view_profil_pegawai AS
 SELECT 

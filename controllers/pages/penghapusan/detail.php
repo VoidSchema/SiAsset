@@ -1,0 +1,80 @@
+<?php
+// Controller: penghapusan/detail
+// Ambil detail penghapusan lengkap (mirror kpinjam/detail)
+
+$id = isset($_GET['id']) ? $_GET['id'] : 0;
+
+if ($id == 0) {
+    header('Location: index.php?pg=penghapusan&fl=list');
+    exit;
+}
+
+// Ambil header penghapusan
+$stmt = $pdo->prepare("
+    SELECT 
+        h.id_hapus,
+        h.no_bast_penghapusan,
+        h.tgl_penghapusan,
+        h.alasan_umum,
+        h.status_penghapusan,
+        eksekutor.nama_lengkap AS nama_eksekutor,
+        eksekutor.no_hp AS hp_eksekutor,
+        penyetuju.nama_lengkap AS nama_penyetuju,
+        penyetuju.no_hp AS hp_penyetuju
+    FROM penghapusan_aset h
+    LEFT JOIN pegawai eksekutor ON h.id_pegawai_eksekutor = eksekutor.id_pegawai
+    LEFT JOIN pegawai penyetuju ON h.id_pegawai_penyetuju = penyetuju.id_pegawai
+    WHERE h.id_hapus = ?
+");
+$stmt->execute([$id]);
+$hapus = $stmt->fetch();
+
+if (!$hapus) {
+    header('Location: index.php?pg=penghapusan&fl=list');
+    exit;
+}
+
+// Ambil detail aset yang dihapus
+$stmtDetail = $pdo->prepare("
+    SELECT 
+        hd.id_detail_hapus,
+        hd.kondisi_akhir,
+        hd.catatan_detail,
+        a.id_aset,
+        a.kode_aset,
+        a.nama_aset,
+        a.img,
+        a.status_aset,
+        a.kondisi_aset,
+        a.harga_perolehan,
+        k.nama_kategori,
+        l.nama_lokasi
+    FROM penghapusan_detail hd
+    LEFT JOIN aset a ON hd.id_aset = a.id_aset
+    LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
+    LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+    WHERE hd.id_hapus = ?
+");
+$stmtDetail->execute([$id]);
+$hapus_items = $stmtDetail->fetchAll();
+
+// Handle update status via POST
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
+    $new_status = $_POST['new_status'];
+    $id_penyetuju = $_SESSION['id_pegawai'] ?? null;
+    
+    $stmtUpdate = $pdo->prepare("UPDATE penghapusan_aset SET status_penghapusan = ?, id_pegawai_penyetuju = ? WHERE id_hapus = ?");
+    $stmtUpdate->execute([$new_status, $id_penyetuju, $id]);
+
+    // Jika disetujui, update status aset menjadi 'Dihapuskan' dan is_active = FALSE
+    if ($new_status === 'Disetujui') {
+        foreach ($hapus_items as $item) {
+            $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Dihapuskan', is_active = FALSE WHERE id_aset = ?");
+            $stmtAset->execute([$item['id_aset']]);
+        }
+    }
+
+    header("Location: index.php?pg=penghapusan&fl=detail&id=$id&status=success&msg=Status berhasil diperbarui");
+    exit;
+}
+?>

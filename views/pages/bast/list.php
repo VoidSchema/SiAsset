@@ -3,7 +3,7 @@ require_once 'views/components/card.php';
 require_once 'views/components/table.php';
 require_once 'views/components/search.php';
 
-// Data $bast_list sudah disiapkan oleh controller (hanya Aktif & Kembali)
+// Data $bast_list sudah disiapkan oleh controller
 ?>
 
 <!-- Statistik Cards -->
@@ -25,11 +25,11 @@ require_once 'views/components/search.php';
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">Sedang Dipinjam</div>
-                    <div class="fs-4 fw-800 text-success mt-1"><?= $bast_aktif ?></div>
+                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Peminjaman</div>
+                    <div class="fs-4 fw-800 text-info mt-1"><?= $bast_peminjaman ?></div>
                 </div>
-                <div class="stat-icon-wrapper bg-success bg-opacity-10 text-success">
-                    <i class="bi bi-check-circle"></i>
+                <div class="stat-icon-wrapper bg-info bg-opacity-10 text-info">
+                    <i class="bi bi-arrow-left-right"></i>
                 </div>
             </div>
         </div>
@@ -38,11 +38,11 @@ require_once 'views/components/search.php';
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">Dikembalikan</div>
-                    <div class="fs-4 fw-800 text-info mt-1"><?= $bast_kembali ?></div>
+                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Penghapusan</div>
+                    <div class="fs-4 fw-800 text-danger mt-1"><?= $bast_penghapusan ?></div>
                 </div>
-                <div class="stat-icon-wrapper bg-info bg-opacity-10 text-info">
-                    <i class="bi bi-arrow-return-left"></i>
+                <div class="stat-icon-wrapper bg-danger bg-opacity-10 text-danger">
+                    <i class="bi bi-trash3"></i>
                 </div>
             </div>
         </div>
@@ -66,9 +66,10 @@ renderCardStart('Arsip Berita Acara Serah Terima (BAST)', [
 
 renderTableStart('bastTable', [
     ['label' => 'No. BAST', 'class' => 'ps-4'],
-    ['label' => 'Peminjam'],
-    ['label' => 'Penanggung Jawab'],
-    ['label' => 'Tanggal Serah Terima'],
+    ['label' => 'Tipe'],
+    ['label' => 'Pihak Terkait'],
+    ['label' => 'Petugas BAST'],
+    ['label' => 'Tanggal'],
     ['label' => 'Jumlah Aset'],
     ['label' => 'Status'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
@@ -77,10 +78,10 @@ renderTableStart('bastTable', [
 
 <?php if(empty($bast_list)): ?>
 <tr>
-    <td colspan="7" class="text-center py-5">
+    <td colspan="8" class="text-center py-5">
         <div class="text-muted">
             <i class="bi bi-inbox fs-1 d-block mb-2 opacity-25"></i>
-            <span class="small">Belum ada dokumen BAST.<br>BAST akan muncul otomatis saat peminjaman disetujui dari halaman <a href="?pg=kpinjam&fl=list" class="text-primary">Kelola Peminjaman</a>.</span>
+            <span class="small">Belum ada dokumen BAST.<br>BAST dibuat saat peminjaman disetujui atau penghapusan diproses.</span>
         </div>
     </td>
 </tr>
@@ -90,52 +91,76 @@ renderTableStart('bastTable', [
 <tr>
     <td class="ps-4">
         <div class="d-flex align-items-center gap-2">
-            <div class="bg-primary bg-opacity-10 text-primary rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; min-width: 36px;">
-                <i class="bi bi-file-earmark-text" style="font-size: 0.85rem;"></i>
+            <?php
+            $icon_class = $b['tipe_bast'] === 'Peminjaman' ? 'bg-info text-info' : 'bg-danger text-danger';
+            $icon = $b['tipe_bast'] === 'Peminjaman' ? 'bi-arrow-left-right' : 'bi-trash3';
+            ?>
+            <div class="<?= $icon_class ?> bg-opacity-10 rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; min-width: 36px;">
+                <i class="bi <?= $icon ?>" style="font-size: 0.85rem;"></i>
             </div>
             <div>
-                <div class="fw-bold text-dark" style="font-size: 0.85rem;">BAST-<?= str_pad($b['id_pinjam'], 4, '0', STR_PAD_LEFT) ?></div>
-                <div class="text-muted" style="font-size: 0.7rem;"><?= !empty($b['catatan']) ? htmlspecialchars(substr($b['catatan'], 0, 30)) . (strlen($b['catatan']) > 30 ? '...' : '') : 'Tanpa catatan' ?></div>
+                <div class="fw-bold text-dark" style="font-size: 0.85rem;"><?= htmlspecialchars($b['no_bast']) ?></div>
+                <div class="text-muted" style="font-size: 0.7rem;"><?= !empty($b['catatan_kondisi']) ? htmlspecialchars(substr($b['catatan_kondisi'], 0, 30)) . (strlen($b['catatan_kondisi']) > 30 ? '...' : '') : 'Tanpa catatan' ?></div>
             </div>
         </div>
+    </td>
+    <td>
+        <?php
+        $tipe_config = match($b['tipe_bast']) {
+            'Peminjaman'  => ['class' => 'bg-info',   'text' => 'text-info',   'icon' => 'bi-arrow-left-right'],
+            'Penghapusan' => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-trash3'],
+            default       => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
+        };
+        ?>
+        <span class="badge <?= $tipe_config['class'] ?> bg-opacity-10 <?= $tipe_config['text'] ?> border border-<?= str_replace('text-', '', $tipe_config['text']) ?> border-opacity-10 rounded-pill px-2" style="font-size: 0.7rem;">
+            <i class="bi <?= $tipe_config['icon'] ?> me-1"></i><?= $b['tipe_bast'] ?>
+        </span>
     </td>
     <td>
         <div class="d-flex align-items-center gap-2">
             <?php 
-                $words = explode(' ', $b['nama_peminjam'] ?? 'N/A');
+                $words = explode(' ', $b['nama_pihak'] ?? 'N/A');
                 $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
+                $avatar_class = $b['tipe_bast'] === 'Peminjaman' ? 'bg-info text-info' : 'bg-danger text-danger';
             ?>
-            <div class="bg-info bg-opacity-10 text-info rounded-circle d-flex align-items-center justify-content-center fw-bold" 
+            <div class="<?= $avatar_class ?> bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center fw-bold" 
                  style="width: 30px; height: 30px; font-size: 0.65rem; min-width: 30px;">
                 <?= $initials ?>
             </div>
-            <span class="small fw-semibold text-dark"><?= htmlspecialchars($b['nama_peminjam'] ?? 'N/A') ?></span>
+            <span class="small fw-semibold text-dark"><?= htmlspecialchars($b['nama_pihak'] ?? 'N/A') ?></span>
         </div>
     </td>
     <td>
-        <span class="small text-secondary"><?= htmlspecialchars($b['nama_pemberi'] ?? 'N/A') ?></span>
+        <span class="small text-secondary"><?= htmlspecialchars($b['nama_petugas'] ?? 'N/A') ?></span>
     </td>
     <td>
-        <div class="small text-dark fw-medium"><?= date('d M Y', strtotime($b['tgl_pinjam'])) ?></div>
-        <div class="text-muted" style="font-size: 0.7rem;"><?= date('H:i', strtotime($b['tgl_pinjam'])) ?> WIB</div>
+        <div class="small text-dark fw-medium"><?= date('d M Y', strtotime($b['tgl_dibuat'])) ?></div>
+        <div class="text-muted" style="font-size: 0.7rem;"><?= date('H:i', strtotime($b['tgl_dibuat'])) ?> WIB</div>
     </td>
     <td>
-        <span class="badge bg-light text-dark border fw-bold rounded-pill px-3"><?= $b['jumlah_aset'] ?> item</span>
+        <span class="badge bg-light text-dark border fw-bold rounded-pill px-3"><?= $b['jumlah_aset'] ?? 0 ?> item</span>
     </td>
     <td>
         <?php
-        $status_config = match($b['status_peminjaman']) {
-            'Aktif'     => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-check-circle-fill'],
-            'Kembali'   => ['class' => 'bg-info',    'text' => 'text-info',    'icon' => 'bi-arrow-return-left'],
-            default     => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
+        // Status dari referensi
+        $status_ref = $b['status_ref'] ?? '-';
+        $status_config = match($status_ref) {
+            'Proses'     => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
+            'Aktif'      => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-check-circle-fill'],
+            'Kembali'    => ['class' => 'bg-info',    'text' => 'text-info',    'icon' => 'bi-arrow-return-left'],
+            'Terlambat'  => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-exclamation-triangle-fill'],
+            'Pengajuan'  => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
+            'Disetujui'  => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-check-circle-fill'],
+            'Ditolak'    => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-x-circle-fill'],
+            default      => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
         };
         ?>
         <span class="badge <?= $status_config['class'] ?> bg-opacity-10 <?= $status_config['text'] ?> border border-<?= str_replace('text-', '', $status_config['text']) ?> border-opacity-10 rounded-pill px-2" style="font-size: 0.7rem;">
-            <i class="bi <?= $status_config['icon'] ?> me-1"></i><?= $b['status_peminjaman'] ?>
+            <i class="bi <?= $status_config['icon'] ?> me-1"></i><?= $status_ref ?>
         </span>
     </td>
     <td class="text-end pe-4">
-        <a href="?pg=bast&fl=detail&id=<?= $b['id_pinjam'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" title="Lihat Dokumen">
+        <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" title="Lihat Dokumen">
             <i class="bi bi-eye"></i>
         </a>
     </td>
@@ -162,13 +187,73 @@ renderTableStart('bastTable', [
 </style>
 
 <script>
-// Search
-document.getElementById('searchBast').addEventListener('input', function() {
-    const filter = this.value.toLowerCase();
-    const rows = document.querySelectorAll('#bastTable tbody tr');
-    rows.forEach(row => {
-        const text = row.innerText.toLowerCase();
-        row.style.display = text.includes(filter) ? '' : 'none';
-    });
-});
+// Pagination and Search Client-side
+const table = document.getElementById('bastTable');
+const tbody = table ? table.querySelector('tbody') : null;
+if (tbody) {
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const searchInput = document.getElementById('searchBast');
+    const paginationControls = document.getElementById('paginationControls');
+    const rowsPerPage = 10;
+    let currentPage = 1;
+    let filteredRows = [...rows];
+
+    function renderTable() {
+        rows.forEach(row => row.style.display = 'none');
+        const start = (currentPage - 1) * rowsPerPage;
+        const end = start + rowsPerPage;
+        filteredRows.slice(start, end).forEach(row => {
+            row.style.display = '';
+        });
+        updatePagination();
+    }
+
+    function updatePagination() {
+        if (!paginationControls) return;
+        paginationControls.innerHTML = '';
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+        if (totalPages <= 1) return;
+
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link border-0 bg-transparent" href="#" data-page="${currentPage - 1}">Prev</a>`;
+        paginationControls.appendChild(prevLi);
+
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${currentPage === i ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link ${currentPage === i ? 'border rounded-2' : 'border-0 bg-transparent'}" href="#" data-page="${i}">${i}</a>`;
+            paginationControls.appendChild(li);
+        }
+
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link border-0 bg-transparent" href="#" data-page="${currentPage + 1}">Next</a>`;
+        paginationControls.appendChild(nextLi);
+
+        paginationControls.querySelectorAll('.page-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const parent = e.target.parentElement;
+                if (parent.classList.contains('disabled') || parent.classList.contains('active')) return;
+                currentPage = parseInt(e.target.getAttribute('data-page'));
+                renderTable();
+            });
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const filter = this.value.toLowerCase();
+            filteredRows = rows.filter(row => {
+                const text = row.innerText.toLowerCase();
+                return text.includes(filter);
+            });
+            currentPage = 1;
+            renderTable();
+        });
+    }
+
+    renderTable();
+}
 </script>

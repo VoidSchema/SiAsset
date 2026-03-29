@@ -1,38 +1,29 @@
 <?php
 // Controller: penghapusan/list
-// Query Penghapusan Aset (Disposal)
+// Query semua data penghapusan aset (header + detail count)
 
 $stmt = $pdo->query("
     SELECT 
         h.id_hapus,
+        h.no_bast_penghapusan,
         h.tgl_penghapusan,
-        h.alasan_penghapusan,
-        h.metode_penghapusan,
-        a.kode_aset,
-        a.nama_aset,
-        a.img,
-        a.harga_perolehan,
-        k.nama_kategori,
-        l.nama_lokasi,
-        p.nama_lengkap AS nama_eksekutor
+        h.alasan_umum,
+        h.status_penghapusan,
+        eksekutor.nama_lengkap AS nama_eksekutor,
+        penyetuju.nama_lengkap AS nama_penyetuju,
+        COUNT(hd.id_detail_hapus) AS jumlah_aset
     FROM penghapusan_aset h
-    LEFT JOIN aset a ON h.id_aset = a.id_aset
-    LEFT JOIN pegawai p ON h.id_pegawai_eksekutor = p.id_pegawai
-    LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
-    LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+    LEFT JOIN pegawai eksekutor ON h.id_pegawai_eksekutor = eksekutor.id_pegawai
+    LEFT JOIN pegawai penyetuju ON h.id_pegawai_penyetuju = penyetuju.id_pegawai
+    LEFT JOIN penghapusan_detail hd ON h.id_hapus = hd.id_hapus
+    GROUP BY h.id_hapus
     ORDER BY h.id_hapus DESC
 ");
 $penghapusan_list = $stmt->fetchAll();
 
-// Ambil aset yang bisa dihapus (status Rusak Berat atau Maintenance)
-$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset != 'Dihapuskan' ORDER BY nama_aset ASC");
-$aset_hapus = $stmt_aset->fetchAll();
-
-// Ambil pegawai aktif
-$stmt_pegawai = $pdo->query("SELECT id_pegawai, nama_lengkap FROM pegawai WHERE status_pegawai = 'Aktif' ORDER BY nama_lengkap ASC");
-$pegawai_list = $stmt_pegawai->fetchAll();
-
-// Statistik
+// Hitung statistik
 $total_penghapusan = count($penghapusan_list);
-$total_nilai = array_sum(array_column($penghapusan_list, 'harga_perolehan'));
+$hapus_pengajuan = count(array_filter($penghapusan_list, fn($h) => $h['status_penghapusan'] === 'Pengajuan'));
+$hapus_disetujui = count(array_filter($penghapusan_list, fn($h) => $h['status_penghapusan'] === 'Disetujui'));
+$hapus_ditolak = count(array_filter($penghapusan_list, fn($h) => $h['status_penghapusan'] === 'Ditolak'));
 ?>

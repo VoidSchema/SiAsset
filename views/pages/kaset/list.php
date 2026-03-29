@@ -88,7 +88,7 @@ renderTableStart('assetTable', [
 ?>
 
 <?php foreach($assets as $a): 
-    $img = !empty($a['img']) ? $a['img'] : 'assets/img/no-image.png';
+    $img = !empty($a['foto_aset']) ? $a['foto_aset'] : 'assets/img/no-image.png';
     $detail_url = "index.php?pg=kaset&fl=detail&id=" . $a['id_aset'];
 ?>
 <tr>
