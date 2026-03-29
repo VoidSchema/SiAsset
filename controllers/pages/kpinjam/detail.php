@@ -63,18 +63,51 @@ $pinjam_items = $stmtDetail->fetchAll();
 if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     $new_status = $_POST['new_status'];
     
-    $stmtUpdate = $pdo->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE id_pinjam = ?");
-    $stmtUpdate->execute([$new_status, $id]);
+    try {
+        $pdo->beginTransaction();
 
-    // Jika status menjadi 'Kembali', update status aset dan tanggal kembali
-    if ($new_status === 'Kembali') {
-        $stmtUpdateDetail = $pdo->prepare("UPDATE peminjaman_detail SET tgl_kembali_aktual = NOW() WHERE id_pinjam = ?");
-        $stmtUpdateDetail->execute([$id]);
+        $stmtUpdate = $pdo->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE id_pinjam = ?");
+        $stmtUpdate->execute([$new_status, $id]);
 
-        foreach ($pinjam_items as $item) {
-            $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Tersedia' WHERE id_aset = ?");
-            $stmtAset->execute([$item['id_aset']]);
+        // Jika status menjadi 'Aktif', auto-generate BAST
+        if ($new_status === 'Aktif') {
+            // Cek apakah BAST sudah pernah dibuat untuk peminjaman ini
+            $stmtCek = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE tipe_bast = 'Peminjaman' AND id_referensi = ?");
+            $stmtCek->execute([$id]);
+            if ($stmtCek->fetchColumn() == 0) {
+                // Generate nomor BAST sequential: BAST/YYYY/MM/NNN
+                $bulan = date('Y/m');
+                $stmtSeq = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE no_bast LIKE ?");
+                $stmtSeq->execute(["BAST/$bulan/%"]);
+                $seq = $stmtSeq->fetchColumn() + 1;
+                $no_bast = "BAST/$bulan/" . str_pad($seq, 3, '0', STR_PAD_LEFT);
+
+                $id_petugas = $_SESSION['id_pegawai'] ?? null;
+
+                $stmtBast = $pdo->prepare("
+                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, catatan_kondisi)
+                    VALUES (?, 'Peminjaman', ?, ?, ?)
+                ");
+                $stmtBast->execute([$no_bast, $id, $id_petugas, 'BAST otomatis — peminjaman disetujui']);
+            }
         }
+
+        // Jika status menjadi 'Kembali', update status aset dan tanggal kembali
+        if ($new_status === 'Kembali') {
+            $stmtUpdateDetail = $pdo->prepare("UPDATE peminjaman_detail SET tgl_kembali_aktual = NOW() WHERE id_pinjam = ?");
+            $stmtUpdateDetail->execute([$id]);
+
+            foreach ($pinjam_items as $item) {
+                $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Tersedia' WHERE id_aset = ?");
+                $stmtAset->execute([$item['id_aset']]);
+            }
+        }
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        header("Location: index.php?pg=kpinjam&fl=detail&id=$id&status=error&msg=" . urlencode($e->getMessage()));
+        exit;
     }
 
     header("Location: index.php?pg=kpinjam&fl=detail&id=$id&status=success&msg=Status berhasil diperbarui");

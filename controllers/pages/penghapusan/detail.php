@@ -63,15 +63,46 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
     $new_status = $_POST['new_status'];
     $id_penyetuju = $_SESSION['id_pegawai'] ?? null;
     
-    $stmtUpdate = $pdo->prepare("UPDATE penghapusan_aset SET status_penghapusan = ?, id_pegawai_penyetuju = ? WHERE id_hapus = ?");
-    $stmtUpdate->execute([$new_status, $id_penyetuju, $id]);
+    try {
+        $pdo->beginTransaction();
 
-    // Jika disetujui, update status aset menjadi 'Dihapuskan' dan is_active = FALSE
-    if ($new_status === 'Disetujui') {
-        foreach ($hapus_items as $item) {
-            $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Dihapuskan', is_active = FALSE WHERE id_aset = ?");
-            $stmtAset->execute([$item['id_aset']]);
+        $stmtUpdate = $pdo->prepare("UPDATE penghapusan_aset SET status_penghapusan = ?, id_pegawai_penyetuju = ? WHERE id_hapus = ?");
+        $stmtUpdate->execute([$new_status, $id_penyetuju, $id]);
+
+        // Jika disetujui, update status aset dan auto-generate BAST
+        if ($new_status === 'Disetujui') {
+            // Update status aset menjadi 'Dihapuskan' dan is_active = FALSE
+            foreach ($hapus_items as $item) {
+                $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Dihapuskan', is_active = FALSE WHERE id_aset = ?");
+                $stmtAset->execute([$item['id_aset']]);
+            }
+
+            // Cek apakah BAST sudah pernah dibuat untuk penghapusan ini
+            $stmtCek = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE tipe_bast = 'Penghapusan' AND id_referensi = ?");
+            $stmtCek->execute([$id]);
+            if ($stmtCek->fetchColumn() == 0) {
+                // Generate nomor BAST sequential: BAST/YYYY/MM/NNN
+                $bulan = date('Y/m');
+                $stmtSeq = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE no_bast LIKE ?");
+                $stmtSeq->execute(["BAST/$bulan/%"]);
+                $seq = $stmtSeq->fetchColumn() + 1;
+                $no_bast = "BAST/$bulan/" . str_pad($seq, 3, '0', STR_PAD_LEFT);
+
+                $id_petugas = $id_penyetuju;
+
+                $stmtBast = $pdo->prepare("
+                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, catatan_kondisi)
+                    VALUES (?, 'Penghapusan', ?, ?, ?)
+                ");
+                $stmtBast->execute([$no_bast, $id, $id_petugas, 'BAST otomatis — penghapusan disetujui']);
+            }
         }
+
+        $pdo->commit();
+    } catch (PDOException $e) {
+        $pdo->rollBack();
+        header("Location: index.php?pg=penghapusan&fl=detail&id=$id&status=error&msg=" . urlencode($e->getMessage()));
+        exit;
     }
 
     header("Location: index.php?pg=penghapusan&fl=detail&id=$id&status=success&msg=Status berhasil diperbarui");
