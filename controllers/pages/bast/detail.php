@@ -1,6 +1,6 @@
 <?php
 // Controller: bast/detail
-// Ambil detail BAST lengkap
+// Detail arsip BAST (read-only — aksi status dilakukan di KPinjam)
 
 $id = isset($_GET['id']) ? $_GET['id'] : 0;
 
@@ -58,26 +58,4 @@ $stmtDetail = $pdo->prepare("
 ");
 $stmtDetail->execute([$id]);
 $bast_items = $stmtDetail->fetchAll();
-
-// Handle update status via POST
-if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
-    $new_status = $_POST['new_status'];
-    
-    $stmtUpdate = $pdo->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE id_pinjam = ?");
-    $stmtUpdate->execute([$new_status, $id]);
-
-    // Jika status menjadi 'Kembali', update status aset dan tanggal kembali
-    if ($new_status === 'Kembali') {
-        $stmtUpdateDetail = $pdo->prepare("UPDATE peminjaman_detail SET tgl_kembali_aktual = NOW() WHERE id_pinjam = ?");
-        $stmtUpdateDetail->execute([$id]);
-
-        foreach ($bast_items as $item) {
-            $stmtAset = $pdo->prepare("UPDATE aset SET status_aset = 'Tersedia' WHERE id_aset = ?");
-            $stmtAset->execute([$item['id_aset']]);
-        }
-    }
-
-    header("Location: index.php?pg=bast&fl=detail&id=$id&status=success&msg=Status berhasil diperbarui");
-    exit;
-}
 ?>

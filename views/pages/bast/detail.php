@@ -1,40 +1,20 @@
 <?php
 // View: bast/detail
+// Arsip dokumen BAST — read-only (aksi dilakukan di KPinjam)
 require_once 'views/components/card.php';
 
 $no_bast = 'BAST-' . str_pad($bast['id_pinjam'], 4, '0', STR_PAD_LEFT);
 
 // Status config
 $status_config = match($bast['status_peminjaman']) {
-    'Proses'    => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
     'Aktif'     => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-check-circle-fill'],
     'Kembali'   => ['class' => 'bg-info',    'text' => 'text-info',    'icon' => 'bi-arrow-return-left'],
-    'Terlambat' => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-exclamation-triangle-fill'],
     default     => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
 };
 ?>
 
-<?php
-// Flash message dari update status
-$msg_status = $_GET['status'] ?? '';
-$msg_text = $_GET['msg'] ?? '';
-if ($msg_status === 'success' && $msg_text): ?>
-<script>
-document.addEventListener('DOMContentLoaded', () => {
-    Swal.fire({
-        icon: 'success',
-        title: 'Berhasil!',
-        text: '<?= htmlspecialchars($msg_text, ENT_QUOTES) ?>',
-        timer: 2000,
-        showConfirmButton: false,
-        customClass: { popup: 'rounded-4' }
-    });
-});
-</script>
-<?php endif; ?>
-
 <div class="row g-4">
-    <!-- Left Column: Info & Actions -->
+    <!-- Left Column: Info Dokumen -->
     <div class="col-lg-4">
         <?php renderCardStart($no_bast); ?>
 
@@ -48,11 +28,16 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="bi <?= $status_config['icon'] ?> me-1"></i><?= $bast['status_peminjaman'] ?>
                 </span>
             </div>
+            <div class="mt-2">
+                <span class="badge bg-light text-muted border rounded-pill px-3 py-1" style="font-size: 0.7rem;">
+                    <i class="bi bi-file-earmark-text me-1"></i>Dokumen Arsip
+                </span>
+            </div>
         </div>
 
         <!-- Info Peminjam -->
         <div class="border-top pt-3">
-            <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing: 0.05em;">Informasi Peminjam</h6>
+            <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing: 0.05em;">Pihak Terkait</h6>
             
             <div class="d-flex gap-3 mb-3">
                 <div class="flex-shrink-0">
@@ -67,7 +52,7 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div>
                     <div class="fw-bold text-dark"><?= htmlspecialchars($bast['nama_peminjam'] ?? '-') ?></div>
-                    <div class="text-muted small"><i class="bi bi-telephone me-1"></i><?= htmlspecialchars($bast['hp_peminjam'] ?? '-') ?></div>
+                    <div class="text-muted small"><i class="bi bi-person me-1"></i>Penerima Aset</div>
                 </div>
             </div>
 
@@ -84,20 +69,20 @@ document.addEventListener('DOMContentLoaded', () => {
                 </div>
                 <div>
                     <div class="fw-bold text-dark"><?= htmlspecialchars($bast['nama_pemberi'] ?? '-') ?></div>
-                    <div class="text-muted small"><i class="bi bi-shield-check me-1"></i>Penanggung Jawab</div>
+                    <div class="text-muted small"><i class="bi bi-shield-check me-1"></i>Penyerah Aset</div>
                 </div>
             </div>
         </div>
 
-        <!-- Tanggal -->
+        <!-- Timeline -->
         <div class="border-top pt-3 mt-2">
-            <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing: 0.05em;">Timeline</h6>
+            <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing: 0.05em;">Timeline Serah Terima</h6>
             <div class="d-flex gap-3 mb-3 align-items-start">
                 <div class="rounded-circle bg-success bg-opacity-10 p-2 flex-shrink-0">
                     <i class="bi bi-calendar-check text-success"></i>
                 </div>
                 <div>
-                    <div class="fw-bold small">Tanggal Pinjam</div>
+                    <div class="fw-bold small">Tanggal Serah Terima</div>
                     <div class="text-muted" style="font-size: 0.75rem;"><?= date('d F Y, H:i', strtotime($bast['tgl_pinjam'])) ?> WIB</div>
                 </div>
             </div>
@@ -106,7 +91,7 @@ document.addEventListener('DOMContentLoaded', () => {
                     <i class="bi bi-calendar-event text-warning"></i>
                 </div>
                 <div>
-                    <div class="fw-bold small">Rencana Kembali</div>
+                    <div class="fw-bold small">Rencana Pengembalian</div>
                     <div class="text-muted" style="font-size: 0.75rem;">
                         <?= $bast['tgl_kembali_rencana'] ? date('d F Y, H:i', strtotime($bast['tgl_kembali_rencana'])) . ' WIB' : 'Belum ditentukan' ?>
                     </div>
@@ -114,32 +99,14 @@ document.addEventListener('DOMContentLoaded', () => {
             </div>
         </div>
 
-        <!-- Actions -->
+        <!-- Navigasi -->
         <div class="border-top pt-3 mt-3">
-            <h6 class="fw-bold mb-3 small text-uppercase text-muted" style="letter-spacing: 0.05em;">Aksi</h6>
             <div class="d-grid gap-2">
-                <?php if($bast['status_peminjaman'] === 'Proses'): ?>
-                <form method="POST">
-                    <input type="hidden" name="update_status" value="1">
-                    <input type="hidden" name="new_status" value="Aktif">
-                    <button type="submit" class="btn btn-success btn-sm rounded-pill w-100">
-                        <i class="bi bi-check-circle me-2"></i>Setujui (Aktifkan)
-                    </button>
-                </form>
-                <?php endif; ?>
-
-                <?php if($bast['status_peminjaman'] === 'Aktif'): ?>
-                <form method="POST">
-                    <input type="hidden" name="update_status" value="1">
-                    <input type="hidden" name="new_status" value="Kembali">
-                    <button type="submit" class="btn btn-info btn-sm rounded-pill w-100 text-white">
-                        <i class="bi bi-arrow-return-left me-2"></i>Proses Pengembalian
-                    </button>
-                </form>
-                <?php endif; ?>
-
+                <a href="?pg=kpinjam&fl=detail&id=<?= $bast['id_pinjam'] ?>" class="btn btn-primary btn-sm rounded-pill">
+                    <i class="bi bi-pencil-square me-2"></i>Kelola di Peminjaman
+                </a>
                 <a href="?pg=bast&fl=list" class="btn btn-light btn-sm rounded-pill border">
-                    <i class="bi bi-arrow-left me-2"></i>Kembali ke Daftar
+                    <i class="bi bi-arrow-left me-2"></i>Kembali ke Arsip
                 </a>
             </div>
         </div>
@@ -149,7 +116,7 @@ document.addEventListener('DOMContentLoaded', () => {
 
     <!-- Right Column: Detail Aset -->
     <div class="col-lg-8">
-        <?php renderCardStart('Daftar Aset Dipinjam (' . count($bast_items) . ' item)'); ?>
+        <?php renderCardStart('Daftar Aset Diserahkan (' . count($bast_items) . ' item)'); ?>
 
         <?php if(!empty($bast['catatan'])): ?>
         <div class="alert alert-light border small mb-4">
@@ -220,7 +187,7 @@ document.addEventListener('DOMContentLoaded', () => {
             $total_nilai = array_sum(array_column($bast_items, 'harga_perolehan'));
         ?>
         <div class="border-top mt-4 pt-3 d-flex justify-content-between align-items-center">
-            <span class="text-muted small">Total <?= count($bast_items) ?> aset dipinjam</span>
+            <span class="text-muted small">Total <?= count($bast_items) ?> aset diserahkan</span>
             <div class="text-end">
                 <div class="text-muted small">Total Nilai Aset</div>
                 <div class="fw-bold text-dark fs-5">Rp <?= number_format($total_nilai, 0, ',', '.') ?></div>

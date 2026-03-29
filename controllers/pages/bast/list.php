@@ -1,6 +1,6 @@
 <?php
 // Controller: bast/list
-// Query BAST (Berita Acara Serah Terima) - berdasarkan transaksi peminjaman
+// Query BAST — hanya peminjaman yang sudah disetujui (Aktif / Kembali)
 
 $stmt = $pdo->query("
     SELECT 
@@ -16,22 +16,14 @@ $stmt = $pdo->query("
     LEFT JOIN pegawai peminjam ON p.id_pegawai_peminjam = peminjam.id_pegawai
     LEFT JOIN pegawai pemberi ON p.id_pegawai_pemberi = pemberi.id_pegawai
     LEFT JOIN peminjaman_detail pd ON p.id_pinjam = pd.id_pinjam
+    WHERE p.status_peminjaman IN ('Aktif', 'Kembali')
     GROUP BY p.id_pinjam
     ORDER BY p.id_pinjam DESC
 ");
 $bast_list = $stmt->fetchAll();
 
-// Ambil data pegawai untuk form tambah
-$stmt_pegawai = $pdo->query("SELECT id_pegawai, nama_lengkap FROM pegawai WHERE status_pegawai = 'Aktif' ORDER BY nama_lengkap ASC");
-$pegawai_list = $stmt_pegawai->fetchAll();
-
-// Ambil data aset tersedia untuk form tambah
-$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset = 'Tersedia' ORDER BY nama_aset ASC");
-$aset_tersedia = $stmt_aset->fetchAll();
-
 // Hitung statistik
 $total_bast = count($bast_list);
 $bast_aktif = count(array_filter($bast_list, fn($b) => $b['status_peminjaman'] === 'Aktif'));
-$bast_proses = count(array_filter($bast_list, fn($b) => $b['status_peminjaman'] === 'Proses'));
 $bast_kembali = count(array_filter($bast_list, fn($b) => $b['status_peminjaman'] === 'Kembali'));
 ?>

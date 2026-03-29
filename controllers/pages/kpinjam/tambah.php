@@ -1,6 +1,14 @@
 <?php
-// Controller: bast/tambah
-// Proses tambah BAST (Berita Acara Serah Terima)
+// Controller: kpinjam/tambah
+// Proses tambah peminjaman aset baru
+
+// Ambil data pegawai untuk form
+$stmt_pegawai = $pdo->query("SELECT id_pegawai, nama_lengkap FROM pegawai WHERE status_pegawai = 'Aktif' ORDER BY nama_lengkap ASC");
+$pegawai_list = $stmt_pegawai->fetchAll();
+
+// Ambil data aset tersedia untuk form
+$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset = 'Tersedia' ORDER BY nama_aset ASC");
+$aset_tersedia = $stmt_aset->fetchAll();
 
 $errors = [];
 $success = false;
@@ -50,21 +58,10 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST') {
             $pdo->commit();
             $success = true;
 
-            // Redirect kembali ke list dengan pesan sukses
-            header('Location: index.php?pg=bast&fl=list&status=success&msg=BAST berhasil ditambahkan');
-            exit;
-
         } catch (PDOException $e) {
             $pdo->rollBack();
             $errors[] = "Gagal menyimpan: " . $e->getMessage();
         }
     }
-}
-
-// Jika ada error, redirect kembali dengan error
-if (!empty($errors)) {
-    $_SESSION['bast_errors'] = $errors;
-    header('Location: index.php?pg=bast&fl=list&status=error');
-    exit;
 }
 ?>
