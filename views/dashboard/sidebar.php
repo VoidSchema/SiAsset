@@ -17,7 +17,10 @@ $active_beranda = ($pg == '') ? 'active' : '';
     <div class="d-flex flex-column flex-grow-1 overflow-auto custom-scrollbar pb-4 pt-2">
         <div class="nav-section-label">Main Menu</div>
         <a href="?pg=" class="nav-link-custom <?= $active_beranda ?>"><i data-lucide="layout-dashboard"></i> Beranda</a>
-
+        <a href="?pg=bast&fl=approval" class="nav-link-custom <?= ($pg == 'bast' && $fl == 'approval') ? 'active' : '' ?>"><i data-lucide="check-square"></i> Persetujuan BAST Saya</a>
+         <a href="?pg=tracking&fl=scan" class="nav-link-custom <?= ($pg == 'tracking') ? 'active' : '' ?>">
+        <i data-lucide="scan-line"></i> Scan Tracking QR
+        </a>
         <?php include('menu/adm_instansi.php') ?>
         <?php include('menu/adm_aset.php') ?>
         <?php include('menu/staf_aset.php') ?>

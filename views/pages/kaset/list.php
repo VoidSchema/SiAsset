@@ -150,9 +150,7 @@ renderTableStart('assetTable', [
             <a href="?pg=kaset&fl=edit&id=<?= $a['id_aset'] ?>" class="btn btn-sm text-warning bg-warning bg-opacity-10 border-0 rounded-2 action-btn" title="Edit">
                 <i class="bi bi-pencil"></i>
             </a>
-            <a href="?pg=kaset&fl=hapus&id=<?= $a['id_aset'] ?>" class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" title="Delete" onclick="return confirm('Hapus aset ini?')">
-                <i class="bi bi-trash"></i>
-            </a>
+            
         </div>
     </td>
 </tr>

@@ -8,51 +8,12 @@ require_once 'views/components/search.php';
 
 <!-- Statistik Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-md-3">
+    <div class="col-12 col-md-4">
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">Total Dokumen BAST</div>
+                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">Total Dokumen Serah Terima</div>
                     <div class="fs-4 fw-800 text-dark mt-1"><?= $total_bast ?></div>
-                </div>
-                <div class="stat-icon-wrapper bg-primary bg-opacity-10 text-primary">
-                    <i class="bi bi-file-earmark-text"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card-premium">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Peminjaman</div>
-                    <div class="fs-4 fw-800 text-info mt-1"><?= $bast_peminjaman ?></div>
-                </div>
-                <div class="stat-icon-wrapper bg-info bg-opacity-10 text-info">
-                    <i class="bi bi-arrow-left-right"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card-premium">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Penghapusan</div>
-                    <div class="fs-4 fw-800 text-danger mt-1"><?= $bast_penghapusan ?></div>
-                </div>
-                <div class="stat-icon-wrapper bg-danger bg-opacity-10 text-danger">
-                    <i class="bi bi-trash3"></i>
-                </div>
-            </div>
-        </div>
-    </div>
-    <div class="col-6 col-md-3">
-        <div class="card-premium">
-            <div class="d-flex align-items-center justify-content-between">
-                <div>
-                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Penyerahan</div>
-                    <div class="fs-4 fw-800 text-success mt-1"><?= $bast_penyerahan ?></div>
                 </div>
                 <div class="stat-icon-wrapper bg-success bg-opacity-10 text-success">
                     <i class="bi bi-box-seam"></i>
@@ -67,24 +28,23 @@ require_once 'views/components/search.php';
 ob_start();
 ?>
 <div class="d-flex gap-2">
-    <?php renderTableSearch('searchBast', 'Cari Dokumen BAST...'); ?>
+    <?php renderTableSearch('searchBast', 'Cari Dokumen...'); ?>
     <?php if ($is_admin): ?>
     <a href="?pg=bast&fl=tambah" class="btn btn-primary d-flex align-items-center gap-2 rounded-3 shadow-sm px-3">
-        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Buat BAST</span>
+        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Buat Serah Terima</span>
     </a>
     <?php endif; ?>
 </div>
 <?php
 $header_content = ob_get_clean();
 
-renderCardStart('Arsip Berita Acara Serah Terima (BAST)', [
+renderCardStart('Arsip Berita Acara Serah Terima Aset', [
     'padding' => 'p-0',
     'header_content' => $header_content
 ]);
 
 renderTableStart('bastTable', [
     ['label' => 'No. BAST', 'class' => 'ps-4'],
-    ['label' => 'Tipe'],
     ['label' => 'Pihak Terkait'],
     ['label' => 'Petugas BAST'],
     ['label' => 'Tanggal'],
@@ -131,19 +91,6 @@ renderTableStart('bastTable', [
                 <div class="text-muted" style="font-size: 0.7rem;"><?= !empty($b['catatan_kondisi']) ? htmlspecialchars(substr($b['catatan_kondisi'], 0, 30)) . (strlen($b['catatan_kondisi']) > 30 ? '...' : '') : 'Tanpa catatan' ?></div>
             </div>
         </div>
-    </td>
-    <td>
-        <?php
-        $tipe_config = match($b['tipe_bast']) {
-            'Peminjaman'  => ['class' => 'bg-info',   'text' => 'text-info',   'icon' => 'bi-arrow-left-right'],
-            'Penghapusan' => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-trash3'],
-            'Penyerahan'  => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-box-seam'],
-            default       => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
-        };
-        ?>
-        <span class="badge <?= $tipe_config['class'] ?> bg-opacity-10 <?= $tipe_config['text'] ?> border border-<?= str_replace('text-', '', $tipe_config['text']) ?> border-opacity-10 rounded-pill px-2" style="font-size: 0.7rem;">
-            <i class="bi <?= $tipe_config['icon'] ?> me-1"></i><?= $b['tipe_bast'] ?>
-        </span>
     </td>
     <td>
         <div class="d-flex align-items-center gap-2">

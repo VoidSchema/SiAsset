@@ -60,14 +60,15 @@
         <div class="card border-0 shadow-sm rounded-4 text-center p-5">
             <i class="bi bi-qr-code-scan display-1 text-muted mb-3 d-block"></i>
             <h4 class="fw-bold">Scan QR Code</h4>
-            <p class="text-muted">Arahkan kamera ke QR code aset untuk memindai, atau berikan parameter <code>?code=</code> di URL.</p>
-            <!-- Here you can embed an HTML5 QR scanner if needed -->
-            <form method="GET" class="mt-4">
+            <div id="reader" class="mb-4 overflow-hidden rounded-4 border-primary" style="border: 2px dashed #0d6efd;"></div>
+            
+            <p class="text-muted small">Atau masukkan kode seri aset secara manual:</p>
+            <form method="GET" class="mt-2">
                 <input type="hidden" name="pg" value="tracking">
                 <input type="hidden" name="fl" value="scan">
                 <div class="input-group">
-                    <input type="text" name="code" class="form-control form-control-lg bg-light" placeholder="Masukkan Kode Unik Aset...">
-                    <button class="btn btn-primary btn-lg" type="submit">Lacak Aset</button>
+                    <input type="text" name="code" class="form-control bg-light" placeholder="Contoh: KAT-LOK-001">
+                    <button class="btn btn-primary" type="submit">Lacak Aset</button>
                 </div>
             </form>
         </div>
@@ -166,5 +167,34 @@
 </div>
 
 <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.2/dist/js/bootstrap.bundle.min.js"></script>
+<script src="https://unpkg.com/html5-qrcode" type="text/javascript"></script>
+<script>
+<?php if(empty($code)): ?>
+    document.addEventListener('DOMContentLoaded', function() {
+        const html5QrCode = new Html5Qrcode("reader");
+        const qrCodeSuccessCallback = (decodedText, decodedResult) => {
+            // Stop scanning and redirect
+            html5QrCode.stop().then((ignore) => {
+                // Determine if decodedText is a full URL or just the code
+                if (decodedText.startsWith("http")) {
+                    window.location.href = decodedText;
+                } else {
+                    window.location.href = "?pg=tracking&fl=scan&code=" + encodeURIComponent(decodedText);
+                }
+            }).catch((err) => {
+                console.log("Error stopping scanner", err);
+            });
+        };
+        const config = { fps: 10, qrbox: { width: 250, height: 250 }, aspectRatio: 1.0 };
+
+        // Attempt to start scanning with the environment camera (back camera)
+        html5QrCode.start({ facingMode: "environment" }, config, qrCodeSuccessCallback)
+        .catch((err) => {
+            console.warn("Camera start failed, maybe device has no camera or permission denied.", err);
+            document.getElementById('reader').innerHTML = '<div class="p-4 text-muted"><i class="bi bi-camera-video-off fs-1 d-block mb-2"></i>Kamera tidak tersedia atau akses ditolak. Silakan masukkan kode unik secara manual.</div>';
+        });
+    });
+<?php endif; ?>
+</script>
 </body>
 </html>

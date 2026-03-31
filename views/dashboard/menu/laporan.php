@@ -17,9 +17,7 @@ if ($is_admin):
         <i data-lucide="file-check-2"></i> Laporan BAST
     </a>
 
-    <a href="?pg=tracking&fl=scan" class="nav-link-custom <?= ($pg == 'tracking') ? 'active' : '' ?>">
-        <i data-lucide="scan-line"></i> Scan Tracking QR
-    </a>
+
 
     <div class="nav-section-label border-top mt-3 pt-3">Sistem</div>
 
