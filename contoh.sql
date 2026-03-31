@@ -118,16 +118,33 @@ CREATE TABLE penghapusan_detail (
     FOREIGN KEY (id_aset) REFERENCES aset(id_aset)
 );
 
--- 9 Bast
 CREATE TABLE bast (
     id_bast INT PRIMARY KEY AUTO_INCREMENT,
-    no_bast VARCHAR(100) UNIQUE NOT NULL, -- Contoh: BAST/2026/03/001
-    tipe_bast ENUM('Peminjaman', 'Penghapusan') NOT NULL,
-    id_referensi INT NOT NULL, -- Menyimpan id_pinjam atau id_hapus
-    id_pegawai_petugas INT, -- Admin yang memproses/menandatangani
+    no_bast VARCHAR(100) UNIQUE NOT NULL, 
+    tipe_bast ENUM('Peminjaman', 'Penghapusan', 'Penyerahan') NOT NULL,
+    id_referensi INT NULL, 
+    id_pegawai_petugas INT, 
+    id_user_serah INT NULL,
+    id_user_terima INT NULL,
+    status_bast ENUM('Menunggu', 'Disetujui', 'Ditolak') DEFAULT 'Menunggu',
     tgl_dibuat TIMESTAMP DEFAULT CURRENT_TIMESTAMP,
-    catatan_kondisi TEXT, -- Catatan tambahan saat serah terima
-    FOREIGN KEY (id_pegawai_petugas) REFERENCES pegawai(id_pegawai)
+    tgl_approve_serah DATETIME NULL,
+    tgl_approve_terima DATETIME NULL,
+    catatan_kondisi TEXT, 
+    FOREIGN KEY (id_pegawai_petugas) REFERENCES pegawai(id_pegawai),
+    FOREIGN KEY (id_user_serah) REFERENCES pegawai(id_pegawai),
+    FOREIGN KEY (id_user_terima) REFERENCES pegawai(id_pegawai)
+);
+
+-- 10. Detail BAST - TABEL BARU
+-- Perubahan: Tabel ini baru ditambahkan untuk menampung detail aset pada setiap BAST.
+CREATE TABLE bast_detail (
+    id_detail_bast INT PRIMARY KEY AUTO_INCREMENT,
+    id_bast INT NOT NULL,
+    id_aset INT NOT NULL,
+    kondisi_aset_saat_ini VARCHAR(100),
+    FOREIGN KEY (id_bast) REFERENCES bast(id_bast) ON DELETE CASCADE,
+    FOREIGN KEY (id_aset) REFERENCES aset(id_aset) ON DELETE RESTRICT
 );
 
 -- Views 

@@ -1,3 +1,7 @@
+<?php 
+$pg = isset($_GET['pg']) ? $_GET['pg'] : ''; 
+$active_beranda = ($pg == '') ? 'active' : '';
+?>
 <aside id="sidebar">
     <div class="sidebar-header">
         <div class="d-flex align-items-center gap-2">
@@ -5,21 +9,21 @@
                 <i class="bi bi-box-seam text-white" style="font-size: 1.1rem;"></i>
             </div>
             <span style="font-family: 'Plus Jakarta Sans', sans-serif; font-weight: 800; font-size: 1.25rem; letter-spacing: -0.02em;">
-                <span style="color: #4f46e5;">Si</span><span class="" style="color:#4f46e5;">Aset</span>
+                <span style="color: #4f46e5;">Si</span><span style="color: #4f46e5;">Aset</span>
             </span>
         </div>
     </div>
 
-    <div class="d-flex flex-column flex-grow-1 overflow-auto custom-scrollbar">
-        <a href="#" class="nav-link-custom"><i data-lucide="house"></i>  Beranda</a>
-        <li class="nav-item">
-          
-        </li>
+    <div class="d-flex flex-column flex-grow-1 overflow-auto custom-scrollbar pb-4 pt-2">
+        <div class="nav-section-label">Main Menu</div>
+        <a href="?pg=" class="nav-link-custom <?= $active_beranda ?>"><i data-lucide="layout-dashboard"></i> Beranda</a>
 
         <?php include('menu/adm_instansi.php') ?>
         <?php include('menu/adm_aset.php') ?>
         <?php include('menu/staf_aset.php') ?>
         <?php include('menu/teknisi.php') ?>
+        <?php include('menu/laporan.php') ?>
 
     </div>
+    
 </aside>

@@ -10,7 +10,7 @@ if ($id == 0) {
 }
 
 $stmt = $pdo->prepare("
-    SELECT a.*, k.nama_kategori, l.nama_lokasi 
+    SELECT a.*, k.nama_kategori, k.kode_kategori, l.nama_lokasi, l.kode_lokasi 
     FROM aset a
     LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
     LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
@@ -28,6 +28,9 @@ if (!$asset) {
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
 $host = $_SERVER['HTTP_HOST'];
 $uri = $_SERVER['REQUEST_URI'];
-// We want to link to THIS page
-$full_url = "$protocol://$host$uri";
+// We want to link to the Tracking Page
+$qr_string = $asset['kode_kategori'] . '-' . $asset['kode_lokasi'] . '-' . $asset['kode_aset'];
+$base_dir = dirname($_SERVER['PHP_SELF']);
+if ($base_dir === '\\' || $base_dir === '/') $base_dir = '';
+$full_url = "$protocol://$host$base_dir/index.php?pg=tracking&fl=scan&code=" . urlencode($qr_string);
 ?>

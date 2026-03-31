@@ -8,7 +8,7 @@ require_once 'views/components/search.php';
 
 <!-- Statistik Cards -->
 <div class="row g-3 mb-4">
-    <div class="col-6 col-lg-4">
+    <div class="col-6 col-md-3">
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
@@ -21,7 +21,7 @@ require_once 'views/components/search.php';
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-4">
+    <div class="col-6 col-md-3">
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
@@ -34,7 +34,7 @@ require_once 'views/components/search.php';
             </div>
         </div>
     </div>
-    <div class="col-6 col-lg-4">
+    <div class="col-6 col-md-3">
         <div class="card-premium">
             <div class="d-flex align-items-center justify-content-between">
                 <div>
@@ -47,14 +47,32 @@ require_once 'views/components/search.php';
             </div>
         </div>
     </div>
+    <div class="col-6 col-md-3">
+        <div class="card-premium">
+            <div class="d-flex align-items-center justify-content-between">
+                <div>
+                    <div class="text-muted small fw-semibold text-uppercase" style="font-size: 0.7rem; letter-spacing: 0.05em;">BAST Penyerahan</div>
+                    <div class="fs-4 fw-800 text-success mt-1"><?= $bast_penyerahan ?></div>
+                </div>
+                <div class="stat-icon-wrapper bg-success bg-opacity-10 text-success">
+                    <i class="bi bi-box-seam"></i>
+                </div>
+            </div>
+        </div>
+    </div>
 </div>
 
 <?php
-// Header content — hanya search, tanpa tombol tambah
+// Header content — hanya search, ditambah tombol Buat BAST untuk Admin
 ob_start();
 ?>
 <div class="d-flex gap-2">
     <?php renderTableSearch('searchBast', 'Cari Dokumen BAST...'); ?>
+    <?php if ($is_admin): ?>
+    <a href="?pg=bast&fl=tambah" class="btn btn-primary d-flex align-items-center gap-2 rounded-3 shadow-sm px-3">
+        <i class="bi bi-plus-lg"></i> <span class="d-none d-sm-inline">Buat BAST</span>
+    </a>
+    <?php endif; ?>
 </div>
 <?php
 $header_content = ob_get_clean();
@@ -92,8 +110,18 @@ renderTableStart('bastTable', [
     <td class="ps-4">
         <div class="d-flex align-items-center gap-2">
             <?php
-            $icon_class = $b['tipe_bast'] === 'Peminjaman' ? 'bg-info text-info' : 'bg-danger text-danger';
-            $icon = $b['tipe_bast'] === 'Peminjaman' ? 'bi-arrow-left-right' : 'bi-trash3';
+            $icon_class = match($b['tipe_bast']) {
+                'Peminjaman' => 'bg-info text-info',
+                'Penghapusan' => 'bg-danger text-danger',
+                'Penyerahan' => 'bg-success text-success',
+                default => 'bg-secondary text-secondary'
+            };
+            $icon = match($b['tipe_bast']) {
+                'Peminjaman' => 'bi-arrow-left-right',
+                'Penghapusan' => 'bi-trash3',
+                'Penyerahan' => 'bi-box-seam',
+                default => 'bi-file-text'
+            };
             ?>
             <div class="<?= $icon_class ?> bg-opacity-10 rounded-2 d-flex align-items-center justify-content-center" style="width: 36px; height: 36px; min-width: 36px;">
                 <i class="bi <?= $icon ?>" style="font-size: 0.85rem;"></i>
@@ -109,6 +137,7 @@ renderTableStart('bastTable', [
         $tipe_config = match($b['tipe_bast']) {
             'Peminjaman'  => ['class' => 'bg-info',   'text' => 'text-info',   'icon' => 'bi-arrow-left-right'],
             'Penghapusan' => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-trash3'],
+            'Penyerahan'  => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-box-seam'],
             default       => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']
         };
         ?>
@@ -121,7 +150,12 @@ renderTableStart('bastTable', [
             <?php 
                 $words = explode(' ', $b['nama_pihak'] ?? 'N/A');
                 $initials = strtoupper(substr($words[0], 0, 1) . (isset($words[1]) ? substr($words[1], 0, 1) : ''));
-                $avatar_class = $b['tipe_bast'] === 'Peminjaman' ? 'bg-info text-info' : 'bg-danger text-danger';
+                $avatar_class = match($b['tipe_bast']) {
+                    'Peminjaman' => 'bg-info text-info',
+                    'Penghapusan' => 'bg-danger text-danger',
+                    'Penyerahan' => 'bg-success text-success',
+                    default => 'bg-secondary text-secondary'
+                };
             ?>
             <div class="<?= $avatar_class ?> bg-opacity-10 rounded-circle d-flex align-items-center justify-content-center fw-bold" 
                  style="width: 30px; height: 30px; font-size: 0.65rem; min-width: 30px;">
@@ -142,7 +176,7 @@ renderTableStart('bastTable', [
     </td>
     <td>
         <?php
-        // Status dari referensi
+        // Status dari referensi atau manual overrides
         $status_ref = $b['status_ref'] ?? '-';
         $status_config = match($status_ref) {
             'Proses'     => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
@@ -150,6 +184,7 @@ renderTableStart('bastTable', [
             'Kembali'    => ['class' => 'bg-info',    'text' => 'text-info',    'icon' => 'bi-arrow-return-left'],
             'Terlambat'  => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-exclamation-triangle-fill'],
             'Pengajuan'  => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
+            'Menunggu'   => ['class' => 'bg-warning', 'text' => 'text-warning', 'icon' => 'bi-hourglass-split'],
             'Disetujui'  => ['class' => 'bg-success', 'text' => 'text-success', 'icon' => 'bi-check-circle-fill'],
             'Ditolak'    => ['class' => 'bg-danger',  'text' => 'text-danger',  'icon' => 'bi-x-circle-fill'],
             default      => ['class' => 'bg-secondary','text' => 'text-secondary','icon' => 'bi-question-circle']

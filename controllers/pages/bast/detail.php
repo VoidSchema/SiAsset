@@ -9,6 +9,33 @@ if ($id == 0) {
     exit;
 }
 
+// Proses Approval jika ada POST
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'approve') {
+    $role_as = $_POST['role_as'] ?? '';
+    
+    // Cek role yang melakukan approve
+    if ($role_as === 'serah') {
+        $stmt_update = $pdo->prepare("UPDATE bast SET tgl_approve_serah = NOW() WHERE id_bast = ?");
+        $stmt_update->execute([$id]);
+    } elseif ($role_as === 'terima') {
+        $stmt_update = $pdo->prepare("UPDATE bast SET tgl_approve_terima = NOW() WHERE id_bast = ?");
+        $stmt_update->execute([$id]);
+    }
+    
+    // Cek apakah keduanya sudah approve, lalu ubah status
+    $stmt_check = $pdo->prepare("SELECT tgl_approve_serah, tgl_approve_terima FROM bast WHERE id_bast = ?");
+    $stmt_check->execute([$id]);
+    $check = $stmt_check->fetch();
+    
+    if (!empty($check['tgl_approve_serah']) && !empty($check['tgl_approve_terima'])) {
+        $stmt_finalize = $pdo->prepare("UPDATE bast SET status_bast = 'Disetujui' WHERE id_bast = ?");
+        $stmt_finalize->execute([$id]);
+    }
+    // Refresh to see updates
+    header("Location: index.php?pg=bast&fl=detail&id=$id");
+    exit;
+}
+
 // Ambil data BAST
 $stmt = $pdo->prepare("
     SELECT 
@@ -18,10 +45,21 @@ $stmt = $pdo->prepare("
         b.id_referensi,
         b.tgl_dibuat,
         b.catatan_kondisi,
+        b.status_bast,
+        b.id_user_serah,
+        b.id_user_terima,
+        b.tgl_approve_serah,
+        b.tgl_approve_terima,
         petugas.nama_lengkap AS nama_petugas,
-        petugas.no_hp AS hp_petugas
+        petugas.no_hp AS hp_petugas,
+        user_serah.nama_lengkap AS nama_serah,
+        user_serah.no_hp AS hp_serah,
+        user_terima.nama_lengkap AS nama_terima,
+        user_terima.no_hp AS hp_terima
     FROM bast b
     LEFT JOIN pegawai petugas ON b.id_pegawai_petugas = petugas.id_pegawai
+    LEFT JOIN pegawai user_serah ON b.id_user_serah = user_serah.id_pegawai
+    LEFT JOIN pegawai user_terima ON b.id_user_terima = user_terima.id_pegawai
     WHERE b.id_bast = ?
 ");
 $stmt->execute([$id]);
@@ -112,6 +150,24 @@ if ($bast['tipe_bast'] === 'Peminjaman') {
         WHERE hd.id_hapus = ?
     ");
     $stmtDetail->execute([$bast['id_referensi']]);
+    $bast_items = $stmtDetail->fetchAll();
+    
+} elseif ($bast['tipe_bast'] === 'Penyerahan') {
+    // Ambil detail aset dari bast_detail
+    $stmtDetail = $pdo->prepare("
+        SELECT 
+            bd.id_detail_bast,
+            bd.kondisi_aset_saat_ini AS kondisi_aset,
+            a.id_aset, a.kode_aset, a.nama_aset, a.img,
+            a.status_aset, a.harga_perolehan,
+            k.nama_kategori, l.nama_lokasi
+        FROM bast_detail bd
+        LEFT JOIN aset a ON bd.id_aset = a.id_aset
+        LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
+        LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+        WHERE bd.id_bast = ?
+    ");
+    $stmtDetail->execute([$id]);
     $bast_items = $stmtDetail->fetchAll();
 }
 ?>
