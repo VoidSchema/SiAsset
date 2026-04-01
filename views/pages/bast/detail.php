@@ -282,14 +282,27 @@ if ($is_peminjaman && $bast_ref) {
                     <div class="text-muted" style="font-size: 0.75rem;"><?= date('d F Y, H:i', strtotime($bast_ref['tgl_penghapusan'])) ?> WIB</div>
                 </div>
             </div>
-            <?php elseif($is_penyerahan): ?>
+            <?php endif; ?>
+            
+            <?php 
+            $lbl_serah = match($bast['tipe_bast']) {
+                'Peminjaman' => 'Disetujui Pemberi',
+                'Penghapusan' => 'Disetujui Eksekutor',
+                default => 'Disetujui Penyerah'
+            };
+            $lbl_terima = match($bast['tipe_bast']) {
+                'Peminjaman' => 'Disetujui Peminjam',
+                'Penghapusan' => 'Disetujui Penyetuju',
+                default => 'Disetujui Penerima'
+            };
+            ?>
             <?php if(!empty($bast['tgl_approve_serah'])): ?>
             <div class="d-flex gap-3 align-items-start mb-3">
                 <div class="rounded-circle bg-success bg-opacity-10 p-2 flex-shrink-0">
                     <i class="bi bi-check2 text-success"></i>
                 </div>
                 <div>
-                    <div class="fw-bold small">Disetujui Penyerah</div>
+                    <div class="fw-bold small"><?= $lbl_serah ?></div>
                     <div class="text-muted" style="font-size: 0.75rem;"><?= date('d F Y, H:i', strtotime($bast['tgl_approve_serah'])) ?> WIB</div>
                 </div>
             </div>
@@ -300,11 +313,10 @@ if ($is_peminjaman && $bast_ref) {
                     <i class="bi bi-check2-all text-success"></i>
                 </div>
                 <div>
-                    <div class="fw-bold small">Disetujui Penerima</div>
+                    <div class="fw-bold small"><?= $lbl_terima ?></div>
                     <div class="text-muted" style="font-size: 0.75rem;"><?= date('d F Y, H:i', strtotime($bast['tgl_approve_terima'])) ?> WIB</div>
                 </div>
             </div>
-            <?php endif; ?>
             <?php endif; ?>
         </div>
 
@@ -321,31 +333,46 @@ if ($is_peminjaman && $bast_ref) {
                 </div>
                 
                 <hr class="my-1">
-                <?php if($is_peminjaman): ?>
-                <a href="?pg=kpinjam&fl=detail&id=<?= $bast_ref['id_pinjam'] ?? '' ?>" class="btn btn-info btn-sm rounded-pill text-white">
-                    <i class="bi bi-pencil-square me-2"></i>Kelola di Peminjaman
-                </a>
-                <?php elseif($is_penghapusan): ?>
-                <a href="?pg=penghapusan&fl=detail&id=<?= $bast_ref['id_hapus'] ?? '' ?>" class="btn btn-danger btn-sm rounded-pill">
-                    <i class="bi bi-pencil-square me-2"></i>Kelola di Penghapusan
-                </a>
-                <?php elseif($is_penyerahan && $bast['status_bast'] === 'Menunggu'): ?>
+                <?php 
+                $btn_serah = match($bast['tipe_bast']) {
+                    'Peminjaman' => 'Approve sebagai Pemberi',
+                    'Penghapusan' => 'Approve sebagai Eksekutor',
+                    default => 'Approve sebagai Penyerah'
+                };
+                $btn_terima = match($bast['tipe_bast']) {
+                    'Peminjaman' => 'Approve sebagai Peminjam',
+                    'Penghapusan' => 'Approve sebagai Penyetuju',
+                    default => 'Approve sebagai Penerima'
+                };
+                ?>
+                <?php if($bast['status_bast'] === 'Menunggu'): // Berlaku untuk semua tipe BAST ?>
                     <?php 
                     $session_id = $_SESSION['id_pegawai'] ?? 0;
                     if ($session_id == $bast['id_user_serah'] && empty($bast['tgl_approve_serah'])): ?>
                     <form method="POST" class="mb-2">
                         <input type="hidden" name="action" value="approve">
                         <input type="hidden" name="role_as" value="serah">
-                        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill shadow-sm"><i class="bi bi-check-circle me-2"></i>Approve sebagai Penyerah</button>
+                        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill shadow-sm"><i class="bi bi-check-circle me-2"></i><?= $btn_serah ?></button>
                     </form>
                     <?php endif; ?>
                     <?php if ($session_id == $bast['id_user_terima'] && empty($bast['tgl_approve_terima'])): ?>
                     <form method="POST" class="mb-2">
                         <input type="hidden" name="action" value="approve">
                         <input type="hidden" name="role_as" value="terima">
-                        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill shadow-sm"><i class="bi bi-check-circle me-2"></i>Approve sebagai Penerima</button>
+                        <button type="submit" class="btn btn-success btn-sm w-100 rounded-pill shadow-sm"><i class="bi bi-check-circle me-2"></i><?= $btn_terima ?></button>
                     </form>
                     <?php endif; ?>
+                <?php endif; ?>
+                
+                <hr class="my-1">
+                <?php if($is_peminjaman): ?>
+                <a href="?pg=kpinjam&fl=detail&id=<?= $bast_ref['id_pinjam'] ?? '' ?>" class="btn btn-info btn-sm rounded-pill text-white mt-1">
+                    <i class="bi bi-pencil-square me-2"></i>Kelola di Peminjaman
+                </a>
+                <?php elseif($is_penghapusan): ?>
+                <a href="?pg=penghapusan&fl=detail&id=<?= $bast_ref['id_hapus'] ?? '' ?>" class="btn btn-danger btn-sm rounded-pill mt-1">
+                    <i class="bi bi-pencil-square me-2"></i>Kelola di Penghapusan
+                </a>
                 <?php endif; ?>
                 <a href="?pg=bast&fl=list" class="btn btn-light btn-sm rounded-pill border">
                     <i class="bi bi-arrow-left me-2"></i>Kembali ke Arsip

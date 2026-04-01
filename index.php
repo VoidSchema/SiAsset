@@ -24,7 +24,12 @@ if (isset($_SESSION['status']) && $_SESSION['status'] != '') {
     $fl = isset($_GET['fl']) ? $_GET['fl'] : '';
     
     // Include controller SEBELUM view (supaya data siap untuk ditampilkan)
-    if ($pg !== '' && $fl !== '') {
+    if ($pg === '' && $fl === '') {
+        $controllerFile = "controllers/pages/beranda.php";
+        if (file_exists($controllerFile)) {
+            include($controllerFile);
+        }
+    } elseif ($pg !== '' && $fl !== '') {
         $controllerFile = "controllers/pages/$pg/$fl.php";
         if (file_exists($controllerFile)) {
             include($controllerFile);

@@ -1,7 +1,7 @@
 <div class="d-flex flex-column flex-md-row justify-content-between align-items-md-center mb-5 gap-3">
     <div>
-        <h2 class="fw-800 mb-1 ls-tight">Realtime Analytics</h2>
-        <p class="text-muted mb-0">Overview performa bisnis Anda hari ini.</p>
+        <h2 class="fw-800 mb-1 ls-tight">Dashboard SiAsset</h2>
+        <p class="text-muted mb-0">Ringkasan inventaris dan performa aset sistem hari ini.</p>
     </div>
     <div class="d-flex gap-2">
         <div class="dropdown">

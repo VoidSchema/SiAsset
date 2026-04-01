@@ -26,7 +26,8 @@ $query = "
     LEFT JOIN pegawai petugas ON b.id_pegawai_petugas = petugas.id_pegawai
     LEFT JOIN pegawai user_serah ON b.id_user_serah = user_serah.id_pegawai
     LEFT JOIN pegawai user_terima ON b.id_user_terima = user_terima.id_pegawai
-    WHERE b.id_user_serah = ? OR b.id_user_terima = ? OR b.id_pegawai_petugas = ?
+    WHERE (b.id_user_serah = ? OR b.id_user_terima = ? OR b.id_pegawai_petugas = ?)
+      AND b.tipe_bast != 'Peminjaman'
     ORDER BY CASE WHEN b.status_bast = 'Menunggu' THEN 0 ELSE 1 END, b.id_bast DESC
 ";
 
@@ -95,13 +96,25 @@ foreach ($bast_list_raw as $b) {
     $action_needed = false;
     $row['action_label'] = '';
     
+    $role_serah_label = match($b['tipe_bast']) {
+        'Peminjaman' => 'Pemberi',
+        'Penghapusan' => 'Eksekutor',
+        default => 'Penyerah'
+    };
+    
+    $role_terima_label = match($b['tipe_bast']) {
+        'Peminjaman' => 'Peminjam',
+        'Penghapusan' => 'Penyetuju',
+        default => 'Penerima'
+    };
+    
     if ($b['status_bast'] === 'Menunggu') {
         if ($b['id_user_serah'] == $session_id && empty($b['tgl_approve_serah'])) {
             $action_needed = true;
-            $row['action_label'] = 'Approve (Penyerah)';
+            $row['action_label'] = "Approve ($role_serah_label)";
         } elseif ($b['id_user_terima'] == $session_id && empty($b['tgl_approve_terima'])) {
             $action_needed = true;
-            $row['action_label'] = 'Approve (Penerima)';
+            $row['action_label'] = "Approve ($role_terima_label)";
         }
     }
     $row['action_needed'] = $action_needed;

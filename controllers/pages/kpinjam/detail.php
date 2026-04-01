@@ -17,6 +17,8 @@ $stmt = $pdo->prepare("
         p.tgl_kembali_rencana,
         p.status_peminjaman,
         p.catatan,
+        p.id_pegawai_peminjam,
+        p.id_pegawai_pemberi,
         peminjam.nama_lengkap AS nama_peminjam,
         peminjam.no_hp AS hp_peminjam,
         peminjam.alamat AS alamat_peminjam,
@@ -69,28 +71,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
         $stmtUpdate = $pdo->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE id_pinjam = ?");
         $stmtUpdate->execute([$new_status, $id]);
 
-        // Jika status menjadi 'Aktif', auto-generate BAST
-        if ($new_status === 'Aktif') {
-            // Cek apakah BAST sudah pernah dibuat untuk peminjaman ini
-            $stmtCek = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE tipe_bast = 'Peminjaman' AND id_referensi = ?");
-            $stmtCek->execute([$id]);
-            if ($stmtCek->fetchColumn() == 0) {
-                // Generate nomor BAST sequential: BAST/YYYY/MM/NNN
-                $bulan = date('Y/m');
-                $stmtSeq = $pdo->prepare("SELECT COUNT(*) FROM bast WHERE no_bast LIKE ?");
-                $stmtSeq->execute(["BAST/$bulan/%"]);
-                $seq = $stmtSeq->fetchColumn() + 1;
-                $no_bast = "BAST/$bulan/" . str_pad($seq, 3, '0', STR_PAD_LEFT);
-
-                $id_petugas = $_SESSION['id_pegawai'] ?? null;
-
-                $stmtBast = $pdo->prepare("
-                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, catatan_kondisi)
-                    VALUES (?, 'Peminjaman', ?, ?, ?)
-                ");
-                $stmtBast->execute([$no_bast, $id, $id_petugas, 'BAST otomatis — peminjaman disetujui']);
-            }
-        }
+        // Jika status menjadi 'Aktif', tidak ada lagi BAST yang dibuat (Tanpa Approval / Persetujuan 2 Arah)
+        // sesuai dengan revisi terbaru.
 
         // Jika status menjadi 'Kembali', update status aset dan tanggal kembali
         if ($new_status === 'Kembali') {

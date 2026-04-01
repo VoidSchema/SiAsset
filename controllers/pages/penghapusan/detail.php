@@ -17,6 +17,8 @@ $stmt = $pdo->prepare("
         h.tgl_penghapusan,
         h.alasan_umum,
         h.status_penghapusan,
+        h.id_pegawai_eksekutor,
+        h.id_pegawai_penyetuju,
         eksekutor.nama_lengkap AS nama_eksekutor,
         eksekutor.no_hp AS hp_eksekutor,
         penyetuju.nama_lengkap AS nama_penyetuju,
@@ -89,12 +91,14 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
                 $no_bast = "BAST/$bulan/" . str_pad($seq, 3, '0', STR_PAD_LEFT);
 
                 $id_petugas = $id_penyetuju;
+                $id_serah = $hapus['id_pegawai_eksekutor'] ?? null;
+                $id_terima = $hapus['id_pegawai_penyetuju'] ?? null; // using updated db info or session
 
                 $stmtBast = $pdo->prepare("
-                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, catatan_kondisi)
-                    VALUES (?, 'Penghapusan', ?, ?, ?)
+                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, id_user_serah, id_user_terima, catatan_kondisi, status_bast)
+                    VALUES (?, 'Penghapusan', ?, ?, ?, ?, ?, 'Menunggu')
                 ");
-                $stmtBast->execute([$no_bast, $id, $id_petugas, 'BAST otomatis — penghapusan disetujui']);
+                $stmtBast->execute([$no_bast, $id, $id_petugas, $id_serah, $id_terima, 'BAST otomatis — penghapusan disetujui']);
             }
         }
 
