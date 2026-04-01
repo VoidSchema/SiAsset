@@ -68,9 +68,11 @@ ob_start();
 ?>
 <div class="d-flex gap-2">
     <?php renderTableSearch('searchPerbaikan', 'Cari perbaikan...'); ?>
+    <?php if (strtolower($_SESSION['role'] ?? '') === 'teknisi'): ?>
     <button type="button" class="btn btn-primary btn-sm px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#tambahPerbaikanModal">
         <i class="bi bi-plus-lg me-1"></i> Tambah Perbaikan
     </button>
+    <?php endif; ?>
 </div>
 <?php
 $header_content = ob_get_clean();
@@ -217,6 +219,7 @@ renderTableStart('perbaikanTable', [
 
 <?php renderCardEnd(); ?>
 
+<?php if (strtolower($_SESSION['role'] ?? '') === 'teknisi'): ?>
 <!-- Modal Tambah Perbaikan -->
 <div class="modal fade" id="tambahPerbaikanModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
@@ -278,6 +281,7 @@ renderTableStart('perbaikanTable', [
         </div>
     </div>
 </div>
+<?php endif; ?>
 
 <style>
     .action-btn { width: 32px; height: 32px; display: inline-flex; align-items: center; justify-content: center; transition: all 0.2s; }
@@ -336,13 +340,6 @@ function selesaikanPerbaikan(id, namaAset) {
 
 // Detail Perbaikan
 function detailPerbaikan(id) {
-    Swal.fire({
-        title: 'Detail Perbaikan',
-        html: `<p class="text-muted">Menampilkan detail perbaikan #${id}</p>`,
-        icon: 'info',
-        confirmButtonText: 'Tutup',
-        confirmButtonColor: '#4f46e5',
-        customClass: { popup: 'rounded-4' }
-    });
+    window.location.href = '?pg=perbaikan&fl=detail&id=' + id;
 }
 </script>

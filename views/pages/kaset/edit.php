@@ -32,14 +32,15 @@ if ($success) renderAlert('success', ["Aset berhasil diperbarui."]);
             'Tersedia' => 'Tersedia',
             'Dipinjam' => 'Dipinjam',
             'Maintenance' => 'Maintenance',
-            'Dihapuskan' => 'Dihapuskan'
+            'Dihapuskan' => 'Dihapuskan',
+            'Diserahkan' => 'Diserahkan'
         ], $asset['status_aset'], true);
         
         renderSelect('Kondisi Aset', 'kondisi_aset', [
-            'Sangat Baik' => 'Sangat Baik',
             'Baik' => 'Baik',
             'Rusak Ringan' => 'Rusak Ringan',
-            'Rusak Berat' => 'Rusak Berat'
+            'Rusak Berat' => 'Rusak Berat',
+            'Hilang/Dipindahkan' => 'Hilang/Dipindahkan'
         ], $asset['kondisi_aset'], true);
         ?>
     </div>

@@ -40,18 +40,12 @@ if ($success) {
     <div class="row">
         <?php 
         renderSelect('Status Aset', 'status_aset', [
-            'Tersedia' => 'Tersedia',
-            'Dipinjam' => 'Dipinjam',
-            'Maintenance' => 'Maintenance',
-            'Dihapuskan' => 'Dihapuskan'
-        ], $_POST['status_aset'] ?? 'Tersedia', true);
+            'Tersedia' => 'Tersedia'
+        ], 'Tersedia', true);
         
         renderSelect('Kondisi Aset', 'kondisi_aset', [
-            'Sangat Baik' => 'Sangat Baik',
-            'Baik' => 'Baik',
-            'Rusak Ringan' => 'Rusak Ringan',
-            'Rusak Berat' => 'Rusak Berat'
-        ], $_POST['kondisi_aset'] ?? 'Baik', true);
+            'Baik' => 'Baik'
+        ], 'Baik', true);
         ?>
     </div>
 

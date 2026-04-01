@@ -26,12 +26,24 @@ $stmt = $pdo->query("
 ");
 $perbaikan_list = $stmt->fetchAll();
 
-// Ambil aset untuk form
-$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset != 'Dihapuskan' ORDER BY nama_aset ASC");
+// Ambil aset untuk form (hanya yang rusak dan belum dihapus/maintenance)
+$stmt_aset = $pdo->query("
+    SELECT id_aset, kode_aset, nama_aset 
+    FROM aset 
+    WHERE status_aset NOT IN ('Dihapuskan', 'Maintenance') 
+      AND kondisi_aset IN ('Rusak Ringan', 'Rusak Berat') 
+    ORDER BY nama_aset ASC
+");
 $aset_list = $stmt_aset->fetchAll();
 
-// Ambil teknisi aktif
-$stmt_pegawai = $pdo->query("SELECT id_pegawai, nama_lengkap FROM pegawai WHERE status_pegawai = 'Aktif' ORDER BY nama_lengkap ASC");
+// Ambil teknisi aktif (hanya yang role-nya Teknisi)
+$stmt_pegawai = $pdo->query("
+    SELECT p.id_pegawai, p.nama_lengkap 
+    FROM pegawai p 
+    JOIN roles r ON p.id_role = r.id_role 
+    WHERE p.status_pegawai = 'Aktif' AND (r.nama_role = 'Teknisi' OR r.nama_role = 'teknisi')
+    ORDER BY p.nama_lengkap ASC
+");
 $pegawai_list = $stmt_pegawai->fetchAll();
 
 // Statistik

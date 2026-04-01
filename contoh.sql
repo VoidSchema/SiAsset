@@ -47,8 +47,8 @@ CREATE TABLE aset (
     id_lokasi INT,
     spesifikasi TEXT,
     img VARCHAR(255), -- Menyimpan path gambar (misal: /assets/img/laptop-01.jpg)
-    status_aset ENUM('Tersedia', 'Dipinjam', 'Maintenance', 'Dihapuskan') DEFAULT 'Tersedia',
-    kondisi_aset ENUM('Sangat Baik', 'Baik', 'Rusak Ringan', 'Rusak Berat') DEFAULT 'Baik',
+    status_aset ENUM('Tersedia', 'Dipinjam', 'Maintenance', 'Dihapuskan', 'Diserahkan') DEFAULT 'Tersedia',
+    kondisi_aset ENUM('Baik', 'Rusak Ringan', 'Rusak Berat', 'Hilang/Dipindahkan') DEFAULT 'Baik',
     is_active BOOLEAN DEFAULT TRUE,
     harga_perolehan DECIMAL(15,2),
     tgl_perolehan DATE,
