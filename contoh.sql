@@ -10,6 +10,7 @@ CREATE TABLE pegawai (
     id_role INT,
     nama_lengkap VARCHAR(150) NOT NULL,
     username VARCHAR(50) UNIQUE NOT NULL,
+    email VARCHAR(100) UNIQUE,
     password VARCHAR(255) NOT NULL,
     gender ENUM('L', 'P'),
     tempat_lahir VARCHAR(100),
@@ -166,14 +167,15 @@ JOIN kategori_aset k ON a.id_kategori = k.id_kategori
 JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
 WHERE a.is_active = TRUE;
 
-CREATE VIEW view_profil_pegawai AS
+CREATE OR REPLACE VIEW view_profil_pegawai AS
 SELECT 
     p.id_pegawai,
     p.nama_lengkap,
     r.nama_role AS jabatan,
     p.username,
+    p.email, -- Ini kolom baru yang ditambahkan
     p.no_hp,
-    p.status_pegawai, -- Kolom baru dimasukkan ke sini
+    p.status_pegawai,
     p.gender,
     p.tempat_lahir,
     p.alamat,

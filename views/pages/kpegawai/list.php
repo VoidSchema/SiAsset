@@ -84,7 +84,7 @@ renderTableStart('pegawaiTable', [
     ['label' => 'Nama Pegawai'],
     ['label' => 'Alamat'],
     ['label' => 'Gender'],
-    ['label' => 'No. HP'],
+    ['label' => 'Kontak'],
     ['label' => 'Role'],
     ['label' => 'Status'],
     ['label' => 'Aksi', 'class' => 'text-end pe-4']
@@ -134,7 +134,14 @@ renderTableStart('pegawaiTable', [
             <span><?= $genderText ?></span>
         </div>
     </td>
-    <td class="text-secondary small"><?= htmlspecialchars($p['no_hp'] ?? '-') ?></td>
+    <td class="text-secondary small">
+        <div class="d-flex flex-column gap-1">
+            <span><i class="bi bi-telephone text-muted me-1"></i><?= htmlspecialchars($p['no_hp'] ?? '-') ?></span>
+            <?php if(!empty($p['email'])): ?>
+            <span><i class="bi bi-envelope text-muted me-1"></i><?= htmlspecialchars($p['email']) ?></span>
+            <?php endif; ?>
+        </div>
+    </td>
     <td>
         <span class="badge <?= $badgeClass ?> bg-opacity-10 <?= str_contains($badgeClass, 'text-dark') ? 'text-dark' : 'text-primary' ?> border border-opacity-10 rounded-pill px-3">
             <?= htmlspecialchars($p['jabatan']) ?>

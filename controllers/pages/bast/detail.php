@@ -23,13 +23,22 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['
     }
     
     // Cek apakah keduanya sudah approve, lalu ubah status
-    $stmt_check = $pdo->prepare("SELECT tgl_approve_serah, tgl_approve_terima FROM bast WHERE id_bast = ?");
+    $stmt_check = $pdo->prepare("SELECT tipe_bast, tgl_approve_serah, tgl_approve_terima FROM bast WHERE id_bast = ?");
     $stmt_check->execute([$id]);
     $check = $stmt_check->fetch();
     
     if (!empty($check['tgl_approve_serah']) && !empty($check['tgl_approve_terima'])) {
         $stmt_finalize = $pdo->prepare("UPDATE bast SET status_bast = 'Disetujui' WHERE id_bast = ?");
         $stmt_finalize->execute([$id]);
+
+        if ($check['tipe_bast'] === 'Penyerahan') {
+            $stmt_aset_upd = $pdo->prepare("
+                UPDATE aset 
+                SET status_aset = 'Diserahkan'
+                WHERE id_aset IN (SELECT id_aset FROM bast_detail WHERE id_bast = ?)
+            ");
+            $stmt_aset_upd->execute([$id]);
+        }
     }
     // Refresh to see updates
     header("Location: index.php?pg=bast&fl=detail&id=$id");

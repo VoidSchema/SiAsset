@@ -44,11 +44,8 @@
                 </div>
             </div>
             <div class="d-flex justify-content-between mb-4">
-                <div class="form-check">
-                    <input type="checkbox" class="form-check-input" id="remember">
-                    <label class="form-check-label small text-muted" for="remember">Ingat saya</label>
-                </div>
-                <a href="#" class="small text-primary text-decoration-none">Lupa password?</a>
+                
+
             </div>
             <button type="submit" class="btn btn-primary w-100 fw-bold py-2 shadow-sm">
                 Sign in <i class="bi bi-arrow-right ms-2"></i>

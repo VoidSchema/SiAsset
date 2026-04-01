@@ -41,21 +41,27 @@ if ($success) {
             </select>
         </div>
         <?php 
+        renderInput('Email', 'email', 'email', $pegawai['email'] ?? '');
+        ?>
+    </div>
+
+    <div class="row">
+        <?php 
         renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $pegawai['gender'], true, ['placeholder' => '-- Pilih Gender --']);
-        ?>
-    </div>
-
-    <div class="row">
-        <?php 
         renderInput('No. HP', 'no_hp', 'text', $pegawai['no_hp'] ?? '');
-        renderInput('Tempat Lahir', 'tempat_lahir', 'text', $pegawai['tempat_lahir'] ?? '');
         ?>
     </div>
 
     <div class="row">
         <?php 
+        renderInput('Tempat Lahir', 'tempat_lahir', 'text', $pegawai['tempat_lahir'] ?? '');
         renderInput('Tanggal Lahir', 'tanggal_lahir', 'date', $pegawai['tanggal_lahir'] ?? '');
-        renderInput('Alamat', 'alamat', 'text', $pegawai['alamat'] ?? '');
+        ?>
+    </div>
+
+    <div class="row">
+        <?php 
+        renderInput('Alamat', 'alamat', 'text', $pegawai['alamat'] ?? '', false, ['col' => 'col-md-12']);
         ?>
     </div>
 

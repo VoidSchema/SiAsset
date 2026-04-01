@@ -24,6 +24,26 @@ if (!$asset) {
     exit;
 }
 
+// Ambil Riwayat BAST untuk Aset Ini
+$stmtBast = $pdo->prepare("
+    SELECT 
+        b.no_bast, 
+        b.tipe_bast, 
+        b.tgl_dibuat, 
+        b.status_bast, 
+        bd.kondisi_aset_saat_ini,
+        ps.nama_lengkap AS nama_serah,
+        pt.nama_lengkap AS nama_terima
+    FROM bast_detail bd
+    JOIN bast b ON bd.id_bast = b.id_bast
+    LEFT JOIN pegawai ps ON b.id_user_serah = ps.id_pegawai
+    LEFT JOIN pegawai pt ON b.id_user_terima = pt.id_pegawai
+    WHERE bd.id_aset = ?
+    ORDER BY b.tgl_dibuat DESC
+");
+$stmtBast->execute([$id]);
+$riwayat_bast = $stmtBast->fetchAll();
+
 // Generate the URL for the QR Code
 $protocol = isset($_SERVER['HTTPS']) && $_SERVER['HTTPS'] === 'on' ? "https" : "http";
 $host = $_SERVER['HTTP_HOST'];

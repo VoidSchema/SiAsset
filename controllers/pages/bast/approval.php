@@ -5,6 +5,43 @@
 $session_role = $_SESSION['role'] ?? '';
 $session_id = $_SESSION['id_pegawai'] ?? 0;
 
+// Proses Approve via Modal
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['action']) && $_POST['action'] === 'approve') {
+    $id_bast = $_POST['id_bast'] ?? 0;
+    $role_as = $_POST['role_as'] ?? '';
+    
+    // Cek role yang melakukan approve
+    if ($role_as === 'serah') {
+        $stmt_update = $pdo->prepare("UPDATE bast SET tgl_approve_serah = NOW() WHERE id_bast = ?");
+        $stmt_update->execute([$id_bast]);
+    } elseif ($role_as === 'terima') {
+        $stmt_update = $pdo->prepare("UPDATE bast SET tgl_approve_terima = NOW() WHERE id_bast = ?");
+        $stmt_update->execute([$id_bast]);
+    }
+    
+    // Cek apakah keduanya sudah approve, lalu ubah status
+    $stmt_check = $pdo->prepare("SELECT tipe_bast, tgl_approve_serah, tgl_approve_terima FROM bast WHERE id_bast = ?");
+    $stmt_check->execute([$id_bast]);
+    $check = $stmt_check->fetch();
+    
+    if (!empty($check['tgl_approve_serah']) && !empty($check['tgl_approve_terima'])) {
+        $stmt_finalize = $pdo->prepare("UPDATE bast SET status_bast = 'Disetujui' WHERE id_bast = ?");
+        $stmt_finalize->execute([$id_bast]);
+
+        if ($check['tipe_bast'] === 'Penyerahan') {
+            $stmt_aset_upd = $pdo->prepare("
+                UPDATE aset 
+                SET status_aset = 'Diserahkan'
+                WHERE id_aset IN (SELECT id_aset FROM bast_detail WHERE id_bast = ?)
+            ");
+            $stmt_aset_upd->execute([$id_bast]);
+        }
+    }
+    // Refresh to see updates
+    header("Location: index.php?pg=bast&fl=approval");
+    exit;
+}
+
 // Base query dipaksa filter berdasar id_pegawai sesi saat ini
 $query = "
     SELECT 
@@ -27,7 +64,7 @@ $query = "
     LEFT JOIN pegawai user_serah ON b.id_user_serah = user_serah.id_pegawai
     LEFT JOIN pegawai user_terima ON b.id_user_terima = user_terima.id_pegawai
     WHERE (b.id_user_serah = ? OR b.id_user_terima = ? OR b.id_pegawai_petugas = ?)
-      AND b.tipe_bast != 'Peminjaman'
+      AND b.tipe_bast = 'Penyerahan'
     ORDER BY CASE WHEN b.status_bast = 'Menunggu' THEN 0 ELSE 1 END, b.id_bast DESC
 ";
 
@@ -47,43 +84,7 @@ foreach ($bast_list_raw as $b) {
     $row['nama_pihak'] = '-';
     $row['jumlah_aset'] = 0;
 
-    if ($b['tipe_bast'] === 'Peminjaman' && $b['id_referensi']) {
-        $stmtRef = $pdo->prepare("
-            SELECT 
-                p.status_peminjaman AS status_ref,
-                peminjam.nama_lengkap AS nama_pihak,
-                COUNT(pd.id_detail_pinjam) AS jumlah_aset
-            FROM peminjaman p
-            LEFT JOIN pegawai peminjam ON p.id_pegawai_peminjam = peminjam.id_pegawai
-            LEFT JOIN peminjaman_detail pd ON p.id_pinjam = pd.id_pinjam
-            WHERE p.id_pinjam = ?
-            GROUP BY p.id_pinjam
-        ");
-        $stmtRef->execute([$b['id_referensi']]);
-        if ($ref = $stmtRef->fetch()) {
-            $row['status_ref'] = $ref['status_ref'] ?? '-';
-            $row['nama_pihak'] = $ref['nama_pihak'] ?? '-';
-            $row['jumlah_aset'] = $ref['jumlah_aset'] ?? 0;
-        }
-    } elseif ($b['tipe_bast'] === 'Penghapusan' && $b['id_referensi']) {
-        $stmtRef = $pdo->prepare("
-            SELECT 
-                h.status_penghapusan AS status_ref,
-                eksekutor.nama_lengkap AS nama_pihak,
-                COUNT(hd.id_detail_hapus) AS jumlah_aset
-            FROM penghapusan_aset h
-            LEFT JOIN pegawai eksekutor ON h.id_pegawai_eksekutor = eksekutor.id_pegawai
-            LEFT JOIN penghapusan_detail hd ON h.id_hapus = hd.id_hapus
-            WHERE h.id_hapus = ?
-            GROUP BY h.id_hapus
-        ");
-        $stmtRef->execute([$b['id_referensi']]);
-        if ($ref = $stmtRef->fetch()) {
-            $row['status_ref'] = $ref['status_ref'] ?? '-';
-            $row['nama_pihak'] = $ref['nama_pihak'] ?? '-';
-            $row['jumlah_aset'] = $ref['jumlah_aset'] ?? 0;
-        }
-    } elseif ($b['tipe_bast'] === 'Penyerahan') {
+    if ($b['tipe_bast'] === 'Penyerahan') {
         $stmtDetail = $pdo->prepare("SELECT COUNT(*) FROM bast_detail WHERE id_bast = ?");
         $stmtDetail->execute([$b['id_bast']]);
         
@@ -112,9 +113,11 @@ foreach ($bast_list_raw as $b) {
         if ($b['id_user_serah'] == $session_id && empty($b['tgl_approve_serah'])) {
             $action_needed = true;
             $row['action_label'] = "Approve ($role_serah_label)";
+            $row['role_as'] = 'serah';
         } elseif ($b['id_user_terima'] == $session_id && empty($b['tgl_approve_terima'])) {
             $action_needed = true;
             $row['action_label'] = "Approve ($role_terima_label)";
+            $row['role_as'] = 'terima';
         }
     }
     $row['action_needed'] = $action_needed;

@@ -13,8 +13,8 @@ if (!$is_admin) {
 $stmt_pegawai = $pdo->query("SELECT id_pegawai, nama_lengkap FROM pegawai WHERE status_pegawai = 'Aktif' ORDER BY nama_lengkap ASC");
 $pegawai_list = $stmt_pegawai->fetchAll();
 
-// Ambil data aset yang bisa diserahkan (kecuali Dihapuskan)
-$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset != 'Dihapuskan' AND is_active = TRUE ORDER BY nama_aset ASC");
+// Ambil data aset yang bisa diserahkan (hanya yang Tersedia)
+$stmt_aset = $pdo->query("SELECT id_aset, kode_aset, nama_aset FROM aset WHERE status_aset = 'Tersedia' AND is_active = TRUE ORDER BY nama_aset ASC");
 $aset_list = $stmt_aset->fetchAll();
 
 $errors = [];

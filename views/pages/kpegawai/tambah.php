@@ -52,26 +52,27 @@ if ($success) {
     <div class="row">
         <?php 
         renderInput('Nama Lengkap', 'nama_lengkap', 'text', $_POST['nama_lengkap'] ?? '', true);
+        renderInput('Email', 'email', 'email', $_POST['email'] ?? '');
+        ?>
+    </div>
+
+    <div class="row">
+        <?php 
         renderInput('Password', 'password', 'password', '', true);
-        ?>
-    </div>
-
-    <div class="row">
-        <?php 
         renderSelect('Gender', 'gender', ['L' => 'Laki-laki', 'P' => 'Perempuan'], $_POST['gender'] ?? '', true, ['placeholder' => '-- Pilih Gender --']);
+        ?>
+    </div>
+
+    <div class="row">
+        <?php 
         renderInput('No. HP', 'no_hp', 'text', $_POST['no_hp'] ?? '');
-        ?>
-    </div>
-
-    <div class="row">
-        <?php 
         renderInput('Tempat Lahir', 'tempat_lahir', 'text', $_POST['tempat_lahir'] ?? '');
-        renderInput('Tanggal Lahir', 'tanggal_lahir', 'date', $_POST['tanggal_lahir'] ?? '');
         ?>
     </div>
 
     <div class="row">
         <?php 
+        renderInput('Tanggal Lahir', 'tanggal_lahir', 'date', $_POST['tanggal_lahir'] ?? '');
         renderInput('Alamat', 'alamat', 'text', $_POST['alamat'] ?? '', false, ['col' => 'col-md-12']);
         ?>
     </div>

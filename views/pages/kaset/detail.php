@@ -173,13 +173,73 @@ $full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . 
             </div>
         </div>
 
-        <div class="mt-5 pt-3 border-top text-end">
-            <a href="?pg=kaset&fl=list" class="btn btn-light rounded-pill px-4">
-                <i class="bi bi-arrow-left me-2"></i>Kembali ke Daftar
-            </a>
-        </div>
         <?php renderCardEnd(); ?>
     </div>
+</div> <!-- End of row g-4 -->
+
+<!-- Tambahan Riwayat BAST (Full Width) -->
+<div class="row mt-4">
+    <div class="col-12">
+        <?php renderCardStart('Riwayat Serah Terima (BAST)'); ?>
+        <?php if (empty($riwayat_bast)): ?>
+            <div class="text-center text-muted py-4">
+                <i class="bi bi-inbox fs-1 d-block mb-2 text-secondary opacity-50"></i>
+                Belum ada riwayat serah terima (BAST) Peminjaman/Penempatan untuk aset ini.
+            </div>
+        <?php else: ?>
+            <div class="table-responsive">
+                <table class="table table-hover table-borderless align-middle table-sm">
+                    <thead class="table-light">
+                        <tr>
+                            <th class="ps-3 py-3">No. BAST</th>
+                            <th class="py-3">Tanggal</th>
+                            <th class="py-3">Tipe</th>
+                            <th class="py-3">Pihak Terlibat</th>
+                            <th class="py-3">Status</th>
+                        </tr>
+                    </thead>
+                    <tbody>
+                        <?php foreach ($riwayat_bast as $rb): ?>
+                            <tr>
+                                <td class="ps-3 py-2"><span class="fw-bold text-dark" style="font-size: 0.85rem;"><?= htmlspecialchars($rb['no_bast']) ?></span></td>
+                                <td class="text-muted" style="font-size: 0.85rem;"><?= date('d M Y, H:i', strtotime($rb['tgl_dibuat'])) ?></td>
+                                <td>
+                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 rounded-pill px-2" style="font-size: 0.75rem;">
+                                        <?= htmlspecialchars($rb['tipe_bast']) ?>
+                                    </span>
+                                </td>
+                                <td>
+                                    <div class="small" style="font-size: 0.8rem;">
+                                        <div class="text-muted mb-1"><span class="d-inline-block text-center" style="width: 16px;"><i class="bi bi-box-arrow-up-right text-warning"></i></span> Diserahkan: <span class="text-dark fw-medium"><?= htmlspecialchars($rb['nama_serah'] ?? 'Sistem') ?></span></div>
+                                        <div class="text-muted"><span class="d-inline-block text-center" style="width: 16px;"><i class="bi bi-box-arrow-in-down-left text-info"></i></span> Diterima: <span class="text-dark fw-medium"><?= htmlspecialchars($rb['nama_terima'] ?? 'Sistem') ?></span></div>
+                                    </div>
+                                </td>
+                                <td>
+                                    <?php
+                                    $statusClass = match($rb['status_bast']) {
+                                        'Menunggu' => 'bg-warning text-dark',
+                                        'Disetujui' => 'bg-success text-white',
+                                        'Ditolak' => 'bg-danger text-white',
+                                        default => 'bg-secondary text-white'
+                                    };
+                                    ?>
+                                    <span class="badge <?= $statusClass ?> rounded-pill px-3" style="font-size: 0.75rem; font-weight: 500; font-family: 'Inter', sans-serif;"><?= htmlspecialchars($rb['status_bast']) ?></span>
+                                </td>
+                            </tr>
+                        <?php endforeach; ?>
+                    </tbody>
+                </table>
+            </div>
+        <?php endif; ?>
+        <?php renderCardEnd(); ?>
+    </div>
+</div>
+
+<!-- Tombol Kembali Paling Bawah -->
+<div class="mt-4 mb-2 text-end">
+    <a href="?pg=kaset&fl=list" class="btn btn-secondary bg-white text-dark rounded-pill px-4 shadow-sm border fw-medium">
+        <i class="bi bi-arrow-left me-2"></i>Kembali ke Daftar Aset
+    </a>
 </div>
 
 <div id="printArea" class="d-none">
