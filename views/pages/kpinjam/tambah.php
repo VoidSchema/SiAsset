@@ -39,7 +39,8 @@ if ($success) {
             <select name="id_pegawai_pemberi" class="form-select shadow-none" required>
                 <option value="">-- Pilih PJ --</option>
                 <?php foreach($pegawai_list as $p): ?>
-                    <option value="<?= $p['id_pegawai'] ?>" <?= (($_POST['id_pegawai_pemberi'] ?? '') == $p['id_pegawai']) ? 'selected' : '' ?>><?= htmlspecialchars($p['nama_lengkap']) ?></option>
+                    <?php $default_pemberi = $_POST['id_pegawai_pemberi'] ?? $_SESSION['id_pegawai'] ?? ''; ?>
+                    <option value="<?= $p['id_pegawai'] ?>" <?= ($default_pemberi == $p['id_pegawai']) ? 'selected' : '' ?>><?= htmlspecialchars($p['nama_lengkap']) ?></option>
                 <?php endforeach; ?>
             </select>
         </div>

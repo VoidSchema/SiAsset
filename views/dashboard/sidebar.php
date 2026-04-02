@@ -1,6 +1,10 @@
 <?php 
 $pg = isset($_GET['pg']) ? $_GET['pg'] : ''; 
 $active_beranda = ($pg == '') ? 'active' : '';
+$active_riwayat = '';
+    if ($pg == 'riwayat') {
+        $active_riwayat = 'active';
+    }
 ?>
 <aside id="sidebar">
     <div class="sidebar-header">
@@ -18,6 +22,8 @@ $active_beranda = ($pg == '') ? 'active' : '';
         <div class="nav-section-label">Main Menu</div>
         <a href="?pg=" class="nav-link-custom <?= $active_beranda ?>"><i data-lucide="layout-dashboard"></i> Beranda</a>
         <a href="?pg=bast&fl=approval" class="nav-link-custom <?= ($pg == 'bast' && $fl == 'approval') ? 'active' : '' ?>"><i data-lucide="check-square"></i> Persetujuan BAST Saya</a>
+        <a href="?pg=riwayat&fl=list" class="nav-link-custom <?= $active_riwayat ?>"><i data-lucide="history"></i> Riwayat Peminjaman Saya</a>
+
          <a href="?pg=tracking&fl=scan" class="nav-link-custom <?= ($pg == 'tracking') ? 'active' : '' ?>">
         <i data-lucide="scan-line"></i> Scan Tracking QR
         </a>
@@ -25,6 +31,7 @@ $active_beranda = ($pg == '') ? 'active' : '';
         <?php include('menu/adm_aset.php') ?>
         <?php include('menu/staf_aset.php') ?>
         <?php include('menu/teknisi.php') ?>
+        <?php include('menu/user_biasa.php') ?>
         <?php include('menu/laporan.php') ?>
 
     </div>
