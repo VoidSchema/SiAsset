@@ -95,8 +95,8 @@ if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status'])) {
                 $id_terima = $hapus['id_pegawai_penyetuju'] ?? null; // using updated db info or session
 
                 $stmtBast = $pdo->prepare("
-                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, id_user_serah, id_user_terima, catatan_kondisi, status_bast)
-                    VALUES (?, 'Penghapusan', ?, ?, ?, ?, ?, 'Menunggu')
+                    INSERT INTO bast (no_bast, tipe_bast, id_referensi, id_pegawai_petugas, id_user_serah, id_user_terima, catatan_kondisi, status_bast, tgl_approve_serah, tgl_approve_terima)
+                    VALUES (?, 'Penghapusan', ?, ?, ?, ?, ?, 'Disetujui', NOW(), NOW())
                 ");
                 $stmtBast->execute([$no_bast, $id, $id_petugas, $id_serah, $id_terima, 'BAST otomatis — penghapusan disetujui']);
             }
