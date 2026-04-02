@@ -324,12 +324,21 @@ if ($is_peminjaman && $bast_ref) {
         <div class="border-top pt-3 mt-3">
             <div class="d-grid gap-2">
                 <div class="d-flex gap-2">
-                    <button onclick="window.print()" class="btn btn-outline-primary btn-sm rounded-pill w-50">
-                        <i class="bi bi-printer me-2"></i>Cetak (PDF)
-                    </button>
-                    <a href="?pg=bast&fl=export&id=<?= $bast['id_bast'] ?>" class="btn btn-outline-success btn-sm rounded-pill w-50" target="_blank">
-                        <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
-                    </a>
+                    <?php if ($bast['status_bast'] === 'Disetujui'): ?>
+                        <button onclick="window.print()" class="btn btn-outline-primary btn-sm rounded-pill w-50">
+                            <i class="bi bi-printer me-2"></i>Cetak (PDF)
+                        </button>
+                        <a href="?pg=bast&fl=export&id=<?= $bast['id_bast'] ?>" class="btn btn-outline-success btn-sm rounded-pill w-50" target="_blank">
+                            <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+                        </a>
+                    <?php else: ?>
+                        <button class="btn btn-outline-secondary btn-sm rounded-pill w-50" disabled title="Menunggu persetujuan">
+                            <i class="bi bi-printer me-2"></i>Cetak (PDF)
+                        </button>
+                        <button class="btn btn-outline-secondary btn-sm rounded-pill w-50" disabled title="Menunggu persetujuan">
+                            <i class="bi bi-file-earmark-excel me-2"></i>Export Excel
+                        </button>
+                    <?php endif; ?>
                 </div>
                 
                 <hr class="my-1">

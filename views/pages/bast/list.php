@@ -142,9 +142,26 @@ renderTableStart('bastTable', [
         </span>
     </td>
     <td class="text-end pe-4">
-        <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" title="Lihat Dokumen">
-            <i class="bi bi-eye"></i>
-        </a>
+        <div class="d-flex justify-content-end gap-1">
+            <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" title="Lihat Dokumen">
+                <i class="bi bi-eye"></i>
+            </a>
+            <?php if (($b['status_bast'] ?? '') === 'Disetujui'): ?>
+                <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn" title="Cetak Dokumen (Buka detail lalu cetak)" target="_blank">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="?pg=bast&fl=export&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" title="Export Excel" target="_blank">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </a>
+            <?php else: ?>
+                <button class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn opacity-50" title="Menunggu persetujuan" disabled>
+                    <i class="bi bi-printer"></i>
+                </button>
+                <button class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn opacity-50" title="Menunggu persetujuan" disabled>
+                    <i class="bi bi-file-earmark-excel"></i>
+                </button>
+            <?php endif; ?>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>

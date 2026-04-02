@@ -102,15 +102,33 @@ renderTableStart('bastTable', [
         </span>
     </td>
     <td class="text-end pe-4">
-        <?php if($b['action_needed']): ?>
-            <button type="button" class="btn btn-sm btn-primary rounded-pill shadow-sm px-3" style="font-size: 0.75rem;" onclick="showApproveModal(<?= $b['id_bast'] ?>, '<?= $b['role_as'] ?>', '<?= htmlspecialchars($b['no_bast']) ?>', '<?= htmlspecialchars($b['action_label']) ?>')">
-                <i class="bi bi-check-circle me-1"></i><?= htmlspecialchars($b['action_label']) ?>
-            </button>
-        <?php else: ?>
-            <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-light border rounded-pill px-3" style="font-size: 0.75rem;">
-                <i class="bi bi-eye"></i> Detail
-            </a>
-        <?php endif; ?>
+        <div class="d-flex justify-content-end gap-1">
+            <?php if($b['action_needed']): ?>
+                <button type="button" class="btn btn-sm btn-primary rounded-pill shadow-sm px-3" style="font-size: 0.75rem;" onclick="showApproveModal(<?= $b['id_bast'] ?>, '<?= $b['role_as'] ?>', '<?= htmlspecialchars($b['no_bast']) ?>', '<?= htmlspecialchars($b['action_label']) ?>')">
+                    <i class="bi bi-check-circle me-1"></i><?= htmlspecialchars($b['action_label']) ?>
+                </button>
+            <?php else: ?>
+                <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-light border rounded-pill px-3" style="font-size: 0.75rem;">
+                    <i class="bi bi-eye"></i> Detail
+                </a>
+            <?php endif; ?>
+
+            <?php if (($b['status_bast'] ?? '') === 'Disetujui'): ?>
+                <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2" style="width: 31px; height: 31px; padding:0; display: inline-flex; align-items: center; justify-content: center;" title="Cetak Dokumen" target="_blank">
+                    <i class="bi bi-printer"></i>
+                </a>
+                <a href="?pg=bast&fl=export&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2" style="width: 31px; height: 31px; padding:0; display: inline-flex; align-items: center; justify-content: center;" title="Export Excel" target="_blank">
+                    <i class="bi bi-file-earmark-excel"></i>
+                </a>
+            <?php else: ?>
+                <button class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 opacity-50" style="width: 31px; height: 31px; padding:0; display: inline-flex; align-items: center; justify-content: center;" title="Menunggu persetujuan" disabled>
+                    <i class="bi bi-printer"></i>
+                </button>
+                <button class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 opacity-50" style="width: 31px; height: 31px; padding:0; display: inline-flex; align-items: center; justify-content: center;" title="Menunggu persetujuan" disabled>
+                    <i class="bi bi-file-earmark-excel"></i>
+                </button>
+            <?php endif; ?>
+        </div>
     </td>
 </tr>
 <?php endforeach; ?>
