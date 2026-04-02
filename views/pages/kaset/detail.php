@@ -193,7 +193,6 @@ $full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . 
                         <tr>
                             <th class="ps-3 py-3">No. BAST</th>
                             <th class="py-3">Tanggal</th>
-                           
                             <th class="py-3">Pihak Terlibat</th>
                             <th class="py-3">Status</th>
                         </tr>

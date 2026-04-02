@@ -234,3 +234,42 @@ document.addEventListener('DOMContentLoaded', () => {
         transform: translateY(-1px); 
     }
 </style>
+
+<?php if(isset($_GET['print']) && $_GET['print'] == '1'): ?>
+<style>
+    @media print {
+        @page { margin: 1cm; }
+        header, #sidebar, .sidebar-overlay { 
+            display: none !important; 
+        }
+        .main-content { 
+            margin-left: 0 !important; 
+            width: 100% !important; 
+            padding: 0 !important;
+        }
+        body { 
+            background-color: #fff !important; 
+            color: #000 !important;
+        }
+        .card-premium {
+            box-shadow: none !important;
+            border: 1px solid #dee2e6 !important;
+        }
+        form button, a.btn, .action-btn, .hover-shadow { 
+            display: none !important; 
+        }
+    }
+</style>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Wait for icons and styles to apply securely before triggering the print
+        setTimeout(() => {
+            window.print();
+            // Optional: Close tab automatically after printing/cancelling if opened in a new tab
+            window.onafterprint = function() {
+                window.close();
+            };
+        }, 800);
+    });
+</script>
+<?php endif; ?>

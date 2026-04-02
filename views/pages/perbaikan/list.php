@@ -184,7 +184,7 @@ renderTableStart('perbaikanTable', [
         </span>
     </td>
     <td class="text-end pe-4">
-        <div class="d-flex justify-content-end gap-2">
+        <div class="d-flex justify-content-end gap-1">
             <button type="button" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Detail" onclick="detailPerbaikan(<?= $m['id_maintenance'] ?>)">
                 <i class="bi bi-eye"></i>
@@ -195,6 +195,14 @@ renderTableStart('perbaikanTable', [
                 <i class="bi bi-check-lg"></i>
             </button>
             <?php endif; ?>
+            
+            <!-- Tambahan: Print Button -->
+            <?php if($m['status_maintenance'] === 'Selesai'): ?>
+            <a href="?pg=perbaikan&fl=cetak&id=<?= $m['id_maintenance'] ?>" target="_blank" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn" title="Cetak Surat Perbaikan">
+                <i class="bi bi-printer"></i>
+            </a>
+            <?php endif; ?>
+
             <button type="button" class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Hapus" onclick="hapusPerbaikan(<?= $m['id_maintenance'] ?>, '<?= htmlspecialchars($m['nama_aset'] ?? '', ENT_QUOTES) ?>')">
                 <i class="bi bi-trash"></i>

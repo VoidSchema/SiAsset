@@ -601,3 +601,18 @@ if ($is_peminjaman && $bast_ref) {
         transform: translateY(-1px); 
     }
 </style>
+
+<?php if(isset($_GET['print']) && $_GET['print'] == '1'): ?>
+<script>
+    document.addEventListener('DOMContentLoaded', () => {
+        // Beri waktu sebentar agar render CSS Kop Surat dan font selesai
+        setTimeout(() => {
+            window.print();
+            // Setelah jendela print di-cancel atau di-save, tutup otomatis tab-nya
+            window.onafterprint = function() {
+                window.close();
+            };
+        }, 800);
+    });
+</script>
+<?php endif; ?>

@@ -24,6 +24,11 @@
     <link rel="icon" href="../assets/img/hehe.ico" type="image/x-icon">
     <script src="https://unpkg.com/lucide@latest"></script>
     <script src="https://cdn.jsdelivr.net/npm/sweetalert2@11"></script>
+    <script>
+        // Init theme early to prevent Flash of Unstyled Content (FOUC)
+        const savedTheme = localStorage.getItem('theme') || 'light';
+        document.documentElement.setAttribute('data-bs-theme', savedTheme);
+    </script>
 </head>
 <body>
 

@@ -178,11 +178,22 @@ renderTableStart('hapusTable', [
         </span>
     </td>
     <td class="text-end pe-4">
-        <div class="d-flex justify-content-end gap-2">
+        <div class="d-flex justify-content-end gap-1">
             <a href="?pg=penghapusan&fl=detail&id=<?= $h['id_hapus'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Detail">
                 <i class="bi bi-eye"></i>
             </a>
+            
+            <?php if (($h['status_penghapusan'] ?? '') === 'Disetujui'): ?>
+                <a href="?pg=penghapusan&fl=cetak&id=<?= $h['id_hapus'] ?>" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn" title="Cetak Dokumen" target="_blank">
+                    <i class="bi bi-printer"></i>
+                </a>
+            <?php else: ?>
+                <button class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn opacity-50" title="Persetujuan Belum Selesai" disabled>
+                    <i class="bi bi-printer"></i>
+                </button>
+            <?php endif; ?>
+
             <button type="button" class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Hapus" onclick="hapusPenghapusan(<?= $h['id_hapus'] ?>, 'HPS-<?= str_pad($h['id_hapus'], 4, '0', STR_PAD_LEFT) ?>')">
                 <i class="bi bi-trash"></i>

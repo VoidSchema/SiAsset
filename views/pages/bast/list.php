@@ -147,7 +147,7 @@ renderTableStart('bastTable', [
                 <i class="bi bi-eye"></i>
             </a>
             <?php if (($b['status_bast'] ?? '') === 'Disetujui'): ?>
-                <a href="?pg=bast&fl=detail&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn" title="Cetak Dokumen (Buka detail lalu cetak)" target="_blank">
+                <a href="?pg=bast&fl=cetak&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-secondary bg-secondary bg-opacity-10 border-0 rounded-2 action-btn" title="Cetak Dokumen" target="_blank">
                     <i class="bi bi-printer"></i>
                 </a>
                 <a href="?pg=bast&fl=export&id=<?= $b['id_bast'] ?>" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" title="Export Excel" target="_blank">

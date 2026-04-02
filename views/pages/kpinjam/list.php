@@ -193,10 +193,14 @@ renderTableStart('pinjamTable', [
         </span>
     </td>
     <td class="text-end pe-4">
-        <div class="d-flex justify-content-end gap-2">
+        <div class="d-flex justify-content-end gap-1">
             <a href="?pg=kpinjam&fl=detail&id=<?= $b['id_pinjam'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Detail">
                 <i class="bi bi-eye"></i>
+            </a>
+            <a href="?pg=kpinjam&fl=cetak&id=<?= $b['id_pinjam'] ?>" target="_blank" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" 
+                    title="Cetak Bukti Peminjaman">
+                <i class="bi bi-printer"></i>
             </a>
             <button type="button" class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Hapus" onclick="hapusPinjam(<?= $b['id_pinjam'] ?>, 'PJM-<?= str_pad($b['id_pinjam'], 4, '0', STR_PAD_LEFT) ?>')">
