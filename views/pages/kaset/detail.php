@@ -193,7 +193,7 @@ $full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . 
                         <tr>
                             <th class="ps-3 py-3">No. BAST</th>
                             <th class="py-3">Tanggal</th>
-                            <th class="py-3">Tipe</th>
+                           
                             <th class="py-3">Pihak Terlibat</th>
                             <th class="py-3">Status</th>
                         </tr>
@@ -203,11 +203,7 @@ $full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . 
                             <tr>
                                 <td class="ps-3 py-2"><span class="fw-bold text-dark" style="font-size: 0.85rem;"><?= htmlspecialchars($rb['no_bast']) ?></span></td>
                                 <td class="text-muted" style="font-size: 0.85rem;"><?= date('d M Y, H:i', strtotime($rb['tgl_dibuat'])) ?></td>
-                                <td>
-                                    <span class="badge bg-primary bg-opacity-10 text-primary border border-primary border-opacity-10 rounded-pill px-2" style="font-size: 0.75rem;">
-                                        <?= htmlspecialchars($rb['tipe_bast']) ?>
-                                    </span>
-                                </td>
+                                
                                 <td>
                                     <div class="small" style="font-size: 0.8rem;">
                                         <div class="text-muted mb-1"><span class="d-inline-block text-center" style="width: 16px;"><i class="bi bi-box-arrow-up-right text-warning"></i></span> Diserahkan: <span class="text-dark fw-medium"><?= htmlspecialchars($rb['nama_serah'] ?? 'Sistem') ?></span></div>

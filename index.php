@@ -23,6 +23,31 @@ if (isset($_SESSION['status']) && $_SESSION['status'] != '') {
     $pg = isset($_GET['pg']) ? $_GET['pg'] : '';
     $fl = isset($_GET['fl']) ? $_GET['fl'] : '';
     
+    // Proteksi Akses Route
+    $user_role = $_SESSION['role'] ?? '';
+    $is_admin = stripos($user_role, 'Admin') !== false;
+    $is_teknisi = stripos($user_role, 'Teknisi') !== false;
+    $is_pegawai = (stripos($user_role, 'Pegawai') !== false || stripos($user_role, 'Staff') !== false || stripos($user_role, 'User') !== false);
+    
+    if (!$is_admin) {
+        $allowed_pg = [];
+        
+        if ($is_teknisi || $is_pegawai) {
+            // Halaman MainMenu (bisa diakses Pegawai dan Teknisi) plus logout
+            $allowed_pg = ['', 'bast', 'riwayat', 'tracking', 'profil', 'kpinjam', 'logout'];
+            
+            // Tambahan khusus Teknisi
+            if ($is_teknisi) {
+                $allowed_pg[] = 'perbaikan';
+            }
+        }
+        
+        if (!in_array($pg, $allowed_pg)) {
+            echo "<script>alert('Akses Ditolak: Role Anda (".htmlspecialchars($user_role).") tidak memiliki izin mengakses halaman ini.'); window.location.href='?pg=';</script>";
+            exit;
+        }
+    }
+    
     // Include controller SEBELUM view (supaya data siap untuk ditampilkan)
     if ($pg === '' && $fl === '') {
         $controllerFile = "controllers/pages/beranda.php";

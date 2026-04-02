@@ -27,12 +27,22 @@ $active_riwayat = '';
          <a href="?pg=tracking&fl=scan" class="nav-link-custom <?= ($pg == 'tracking') ? 'active' : '' ?>">
         <i data-lucide="scan-line"></i> Scan Tracking QR
         </a>
-        <?php include('menu/adm_instansi.php') ?>
-        <?php include('menu/adm_aset.php') ?>
-        <?php include('menu/staf_aset.php') ?>
-        <?php include('menu/teknisi.php') ?>
-        <?php include('menu/user_biasa.php') ?>
-        <?php include('menu/laporan.php') ?>
+        <?php 
+        $user_role = $_SESSION['role'] ?? '';
+        $is_admin_sidebar = stripos($user_role, 'Admin') !== false;
+        $is_teknisi_sidebar = stripos($user_role, 'Teknisi') !== false;
+        ?>
+
+        <?php if ($is_admin_sidebar): ?>
+            <?php include('menu/adm_instansi.php') ?>
+            <?php include('menu/adm_aset.php') ?>
+            <?php include('menu/staf_aset.php') ?>
+            <?php include('menu/teknisi.php') ?>
+            
+            <?php include('menu/laporan.php') ?>
+        <?php elseif ($is_teknisi_sidebar): ?>
+            <?php include('menu/teknisi.php') ?>
+        <?php endif; ?>
 
     </div>
     
