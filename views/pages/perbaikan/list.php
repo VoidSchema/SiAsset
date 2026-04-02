@@ -206,13 +206,19 @@ renderTableStart('perbaikanTable', [
 
 <?php renderTableEnd(); ?>
 
-<div class="p-3 border-top d-flex justify-content-between align-items-center bg-white">
-    <span class="text-muted small ms-2">Total <strong class="text-primary"><?= $total_perbaikan ?></strong> Data perbaikan <?php if($perbaikan_aktif > 0): ?> · <span class="text-warning fw-bold"><?= $perbaikan_aktif ?></span> sedang berjalan<?php endif; ?></span>
+<div class="p-3 border-top d-flex flex-column flex-md-row justify-content-between align-items-center bg-white gap-3">
+    <div class="d-flex align-items-center gap-2">
+        <select class="form-select form-select-sm" id="rowsPerPageSelect" style="width: 75px;">
+            <option value="5">5</option>
+            <option value="10" selected>10</option>
+            <option value="25">25</option>
+            <option value="all">Semua</option>
+        </select>
+        <span class="text-muted small">Menampilkan data</span>
+    </div>
+    <span class="text-muted small ms-md-auto d-none d-md-inline">Total <strong class="text-primary"><?= $total_perbaikan ?></strong> Data perbaikan <?php if($perbaikan_aktif > 0): ?> · <span class="text-warning fw-bold"><?= $perbaikan_aktif ?></span> sedang berjalan<?php endif; ?></span>
     <nav>
-        <ul class="pagination pagination-sm mb-0">
-            <li class="page-item disabled"><a class="page-link border-0 bg-transparent" href="#">Prev</a></li>
-            <li class="page-item active"><a class="page-link border rounded-2" href="#">1</a></li>
-            <li class="page-item"><a class="page-link border-0 bg-transparent" href="#">Next</a></li>
+        <ul class="pagination pagination-sm mb-0" id="paginationControls">
         </ul>
     </nav>
 </div>
@@ -290,15 +296,87 @@ renderTableStart('perbaikanTable', [
 </style>
 
 <script>
-// Search
-document.getElementById('searchPerbaikan').addEventListener('input', function() {
-    const filter = this.value.toLowerCase();
-    const rows = document.querySelectorAll('#perbaikanTable tbody tr');
-    rows.forEach(row => {
-        const text = row.innerText.toLowerCase();
-        row.style.display = text.includes(filter) ? '' : 'none';
-    });
-});
+// Pagination and Search Client-side
+const table = document.getElementById('perbaikanTable');
+const tbody = table ? table.querySelector('tbody') : null;
+if (tbody) {
+    const rows = Array.from(tbody.querySelectorAll('tr'));
+    const searchInput = document.getElementById('searchPerbaikan');
+    const paginationControls = document.getElementById('paginationControls');
+    const rowsPerPageSelect = document.getElementById('rowsPerPageSelect');
+    let rowsPerPage = 10;
+    let currentPage = 1;
+    let filteredRows = [...rows];
+
+    function renderTable() {
+        rows.forEach(row => row.style.display = 'none');
+        rowsPerPage = rowsPerPageSelect && rowsPerPageSelect.value !== 'all' ? parseInt(rowsPerPageSelect.value) : -1;
+        
+        const start = (currentPage - 1) * (rowsPerPage === -1 ? filteredRows.length : rowsPerPage);
+        const end = rowsPerPage === -1 ? filteredRows.length : start + rowsPerPage;
+        
+        filteredRows.slice(start, end).forEach(row => {
+            row.style.display = '';
+        });
+        updatePagination();
+    }
+
+    function updatePagination() {
+        if (!paginationControls) return;
+        paginationControls.innerHTML = '';
+        if (rowsPerPage === -1 || filteredRows.length === 0) return;
+        
+        const totalPages = Math.ceil(filteredRows.length / rowsPerPage);
+        if (totalPages <= 1) return;
+        
+        const prevLi = document.createElement('li');
+        prevLi.className = `page-item ${currentPage === 1 ? 'disabled' : ''}`;
+        prevLi.innerHTML = `<a class="page-link border-0 bg-transparent" href="#" data-page="${currentPage - 1}">Prev</a>`;
+        paginationControls.appendChild(prevLi);
+        
+        for (let i = 1; i <= totalPages; i++) {
+            const li = document.createElement('li');
+            li.className = `page-item ${currentPage === i ? 'active' : ''}`;
+            li.innerHTML = `<a class="page-link ${currentPage === i ? 'border rounded-2' : 'border-0 bg-transparent'}" href="#" data-page="${i}">${i}</a>`;
+            paginationControls.appendChild(li);
+        }
+        
+        const nextLi = document.createElement('li');
+        nextLi.className = `page-item ${currentPage === totalPages ? 'disabled' : ''}`;
+        nextLi.innerHTML = `<a class="page-link border-0 bg-transparent" href="#" data-page="${currentPage + 1}">Next</a>`;
+        paginationControls.appendChild(nextLi);
+        
+        paginationControls.querySelectorAll('.page-link').forEach(link => {
+            link.addEventListener('click', (e) => {
+                e.preventDefault();
+                const parent = e.target.parentElement;
+                if (parent.classList.contains('disabled') || parent.classList.contains('active')) return;
+                currentPage = parseInt(e.target.getAttribute('data-page'));
+                renderTable();
+            });
+        });
+    }
+
+    if (rowsPerPageSelect) {
+        rowsPerPageSelect.addEventListener('change', function() {
+            currentPage = 1;
+            renderTable();
+        });
+    }
+
+    if (searchInput) {
+        searchInput.addEventListener('input', function() {
+            const filter = this.value.toLowerCase();
+            filteredRows = rows.filter(row => {
+                return row.innerText.toLowerCase().includes(filter);
+            });
+            currentPage = 1;
+            renderTable();
+        });
+    }
+
+    renderTable();
+}
 
 // Hapus Perbaikan
 function hapusPerbaikan(id, namaAset) {
