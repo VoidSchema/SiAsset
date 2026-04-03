@@ -3,7 +3,7 @@
 require_once 'views/components/card.php';
 
 $img = !empty($asset['img']) ? $asset['img'] : 'assets/img/no-image.png';
-$qr_url = "index.php?pg=kaset&fl=detail&id=" . $asset['id_aset'];
+$qr_url = "index.php?pg=tracking&fl=scan&code=" . urlencode($asset['kode_aset']);
 $full_url = "http://" . $_SERVER['HTTP_HOST'] . dirname($_SERVER['PHP_SELF']) . "/" . $qr_url;
 ?>
 

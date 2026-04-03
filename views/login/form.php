@@ -25,7 +25,7 @@
             </svg>
             <div class="d-flex flex-column lh-1 mt-1">
                 <span class="text-dark" style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 900; font-size: 1.8rem; letter-spacing: -0.04em;">
-                    SIM<span style="color: #4f46e5;">ASET</span>
+                    <span style="color: #4f46e5;">SIMASET</span>
                 </span>
                 <span class="text-muted mt-2" style="font-size: 0.70rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;">Portal Manajemen</span>
             </div>

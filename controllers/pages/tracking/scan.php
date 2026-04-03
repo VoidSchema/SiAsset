@@ -3,37 +3,45 @@
 // Read-only page for tracking an asset via QR code.
 
 $code = isset($_GET['code']) ? $_GET['code'] : '';
+$id = isset($_GET['id']) ? $_GET['id'] : '';
 
-if (empty($code)) {
+if (empty($code) && empty($id)) {
     // maybe show a scan page (camera input using html5-qrcode)
 } else {
-    // The code is something like KAT-LOK-ASET or just the string.
-    // Try to find the asset by matching the combined code or just `kode_aset`
-    // Because sometimes user might scan the pure `kode_aset`.
-    
-    // As per requirement: "dihasilkan dari kode kategori, lokasi, dan kode barang"
-    // So the QR code was generated as: KODEKAT-KODELOK-KODEASET
-    // Let's extract the KODEASET. It's usually the part after the last hyphen if we used hyphens,
-    // Or we can just search directly since kode_aset must be unique anyway, or we check the full combination.
-    
-    // But since kode_aset is already UNIQUE in the DB, let's just use it to find the asset
-    // We can extract kode_aset by splitting the string.
-    $parts = explode('-', $code);
-    $kode_aset = end($parts); // The last part is the kode_aset
-    if (count($parts) === 1) {
-        $kode_aset = $code;
+    // Determine how we are querying
+    if (!empty($id)) {
+        $stmt = $pdo->prepare("
+            SELECT a.*, k.nama_kategori, k.kode_kategori, l.nama_lokasi, l.kode_lokasi 
+            FROM aset a
+            LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
+            LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+            WHERE a.id_aset = ?
+        ");
+        $stmt->execute([$id]);
+        $asset = $stmt->fetch();
+        
+        // For fallback display error msg if missing
+        if(empty($code)){
+             $code = "ID-" . $id; 
+        }
+    } else {
+        $parts = explode('-', $code);
+        $kode_aset = end($parts); // The last part is the kode_aset
+        if (count($parts) === 1) {
+            $kode_aset = $code;
+        }
+        
+        // Find asset
+        $stmt = $pdo->prepare("
+            SELECT a.*, k.nama_kategori, k.kode_kategori, l.nama_lokasi, l.kode_lokasi 
+            FROM aset a
+            LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
+            LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
+            WHERE a.kode_aset = ? OR CONCAT(k.kode_kategori, '-', l.kode_lokasi, '-', a.kode_aset) = ?
+        ");
+        $stmt->execute([$kode_aset, $code]);
+        $asset = $stmt->fetch();
     }
-    
-    // Find asset
-    $stmt = $pdo->prepare("
-        SELECT a.*, k.nama_kategori, k.kode_kategori, l.nama_lokasi, l.kode_lokasi 
-        FROM aset a
-        LEFT JOIN kategori_aset k ON a.id_kategori = k.id_kategori
-        LEFT JOIN lokasi_aset l ON a.id_lokasi = l.id_lokasi
-        WHERE a.kode_aset = ? OR CONCAT(k.kode_kategori, '-', l.kode_lokasi, '-', a.kode_aset) = ?
-    ");
-    $stmt->execute([$kode_aset, $code]);
-    $asset = $stmt->fetch();
     
     if ($asset) {
         // Find BAST history (Peminjaman & Penghapusan & Penyerahan)

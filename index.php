@@ -6,6 +6,23 @@ require_once 'config/database.php';
 $pg = isset($_GET['pg']) ? $_GET['pg'] : '';
 $fl = isset($_GET['fl']) ? $_GET['fl'] : '';
 
+// Redirect old QR scans to public tracking for NON-admin users
+// Memastikan role Admin jika sudah login
+$is_admin_logged_in = false;
+if (isset($_SESSION['status']) && $_SESSION['status'] != '') {
+    $user_role = $_SESSION['role'] ?? '';
+    if (stripos($user_role, 'Admin') !== false) {
+        $is_admin_logged_in = true;
+    }
+}
+
+// Redirect URL lawas `?pg=kaset&fl=detail&id=X` menjadi `?pg=tracking&fl=scan&id=X` 
+// agar user non-admin (dan public) tetap bisa melihat informasi tanpa diblokir
+if ($pg === 'kaset' && $fl === 'detail' && !$is_admin_logged_in && isset($_GET['id'])) {
+    header("Location: ?pg=tracking&fl=scan&id=" . urlencode($_GET['id']));
+    exit;
+}
+
 // Allow tracking scan for public
 if ($pg === 'tracking' && $fl === 'scan') {
     $controllerFile = "controllers/pages/$pg/$fl.php";

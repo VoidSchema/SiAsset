@@ -35,7 +35,7 @@ $active_riwayat = '';
             </svg>
             <div class="d-flex flex-column lh-1 mt-1">
                 <span style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 900; font-size: 1.45rem; letter-spacing: -0.04em;">
-                    <span style="color: var(--bs-heading-color, #1e293b);">SIM</span><span style="color: #4f46e5;">ASET</span>
+                    <span style="color: var(--bs-heading-color, #4f46e5);">SIM</span><span style="color: #4f46e5;">ASET</span>
                 </span>
                 <span class="text-muted mt-1" style="font-size: 0.6rem; font-weight: 700; letter-spacing: 0.12em; text-transform: uppercase;">Enterprise Edition</span>
             </div>

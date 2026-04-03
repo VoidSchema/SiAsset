@@ -15,7 +15,7 @@ $username = $_SESSION['username'] ?? '';
  
  <header class="d-flex justify-content-between align-items-center">
     <div class="d-flex align-items-center gap-3">
-        <button class="btn btn-light border d-lg-none" id="mobileToggle">
+        <button class="btn bg-white text-dark border d-lg-none" id="mobileToggle">
             <i data-lucide="menu"></i>
         </button>
         <div class="d-none d-md-block">
@@ -25,7 +25,7 @@ $username = $_SESSION['username'] ?? '';
     </div>
 
     <div class="d-flex align-items-center gap-4">
-        <button class="btn btn-light rounded-circle shadow-sm d-flex align-items-center justify-content-center text-dark border" id="themeToggle" style="width: 40px; height: 40px; transition: all 0.3s;" title="Toggle Dark/Light Mode">
+        <button class="btn bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center text-dark border" id="themeToggle" style="width: 40px; height: 40px; transition: all 0.3s;" title="Toggle Dark/Light Mode">
             <i data-lucide="moon" id="themeIcon" style="width: 18px; height: 18px;"></i>
         </button>
         <div class="dropdown">
