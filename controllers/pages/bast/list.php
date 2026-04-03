@@ -5,6 +5,13 @@
 $session_role = $_SESSION['role'] ?? '';
 $session_id = $_SESSION['id_pegawai'] ?? 0;
 $is_admin = stripos($session_role, 'Admin') !== false;
+$is_teknisi = stripos($session_role, 'Teknisi') !== false;
+$is_pegawai = (stripos($session_role, 'Pegawai') !== false || stripos($session_role, 'Staff') !== false || stripos($session_role, 'User') !== false);
+
+if (($is_pegawai || $is_teknisi) && !$is_admin) {
+    echo "<script>alert('Akses Ditolak: Role Anda tidak memiliki izin mengakses halaman ini.'); window.location.href='index.php?pg=';</script>";
+    exit;
+}
 
 // Base query
 $query = "

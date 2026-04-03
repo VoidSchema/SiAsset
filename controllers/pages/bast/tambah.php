@@ -5,7 +5,7 @@
 $session_role = $_SESSION['role'] ?? '';
 $is_admin = stripos($session_role, 'Admin') !== false;
 if (!$is_admin) {
-    echo "<script>alert('Akses Ditolak'); window.location.href='?pg=bast&fl=list';</script>";
+    echo "<script>alert('Akses Ditolak'); window.location.href='?pg=bast&fl=approval';</script>";
     exit;
 }
 
