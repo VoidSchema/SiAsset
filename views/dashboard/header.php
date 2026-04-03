@@ -48,9 +48,7 @@ $username = $_SESSION['username'] ?? '';
                     </p>
 
                 </li>
-                <li><a class="dropdown-item dropdown-item-premium" href="#"><i data-lucide="user" size="16"></i> My Profile</a></li>
-                <li><a class="dropdown-item dropdown-item-premium" href="#"><i data-lucide="credit-card" size="16"></i> Billing</a></li>
-                <li><a class="dropdown-item dropdown-item-premium" href="#"><i data-lucide="settings" size="16"></i> Settings</a></li>
+                
                 <li><hr class="dropdown-divider"></li>
                 <li><a class="dropdown-item dropdown-item-premium text-danger" href="?pg=logout"><i data-lucide="log-out" size="16"></i> Logout</a></li>
             </ul>
