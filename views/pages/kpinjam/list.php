@@ -194,6 +194,16 @@ renderTableStart('pinjamTable', [
     </td>
     <td class="text-end pe-4">
         <div class="d-flex justify-content-end gap-1">
+            <?php if($b['status_peminjaman'] === 'Proses'): ?>
+            <form method="POST" action="?pg=kpinjam&fl=list" class="d-inline m-0 p-0">
+                <input type="hidden" name="update_status" value="1">
+                <input type="hidden" name="new_status" value="Aktif">
+                <input type="hidden" name="id_pinjam" value="<?= $b['id_pinjam'] ?>">
+                <button type="submit" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" title="Setujui (Aktifkan)">
+                    <i class="bi bi-check-lg"></i>
+                </button>
+            </form>
+            <?php endif; ?>
             <a href="?pg=kpinjam&fl=detail&id=<?= $b['id_pinjam'] ?>" class="btn btn-sm text-primary bg-primary bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Detail">
                 <i class="bi bi-eye"></i>

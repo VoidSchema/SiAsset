@@ -150,10 +150,12 @@ renderTableStart('riwayatTable', [
                     title="Detail">
                 <i class="bi bi-eye"></i>
             </a>
+            <?php if ($b['status_peminjaman'] !== 'Proses'): ?>
             <a href="?pg=riwayat&fl=cetak&id=<?= $b['id_pinjam'] ?>" target="_blank" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Cetak">
                 <i class="bi bi-printer"></i>
             </a>
+            <?php endif; ?>
         </div>
     </td>
 </tr>

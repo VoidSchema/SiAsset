@@ -2,6 +2,22 @@
 // Controller: kpinjam/list
 // Query semua data peminjaman aset
 
+if ($_SERVER['REQUEST_METHOD'] === 'POST' && isset($_POST['update_status']) && isset($_POST['id_pinjam'])) {
+    $id_pinjam = $_POST['id_pinjam'];
+    $new_status = $_POST['new_status'];
+    
+    try {
+        $stmtUpdate = $pdo->prepare("UPDATE peminjaman SET status_peminjaman = ? WHERE id_pinjam = ?");
+        $stmtUpdate->execute([$new_status, $id_pinjam]);
+
+        header("Location: index.php?pg=kpinjam&fl=list&status=success&msg=Peminjaman berhasil disetujui");
+        exit;
+    } catch (PDOException $e) {
+        header("Location: index.php?pg=kpinjam&fl=list&status=error&msg=" . urlencode($e->getMessage()));
+        exit;
+    }
+}
+
 $stmt = $pdo->query("
     SELECT 
         p.id_pinjam,
