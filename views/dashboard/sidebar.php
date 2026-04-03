@@ -45,8 +45,8 @@ $active_riwayat = '';
     <div class="d-flex flex-column flex-grow-1 overflow-auto custom-scrollbar pb-4 pt-2">
         <div class="nav-section-label">Main Menu</div>
         <a href="?pg=" class="nav-link-custom <?= $active_beranda ?>"><i data-lucide="layout-dashboard"></i> Beranda</a>
-        <a href="?pg=bast&fl=approval" class="nav-link-custom <?= ($pg == 'bast' && $fl == 'approval') ? 'active' : '' ?>"><i data-lucide="check-square"></i> Persetujuan BAST Saya</a>
-        <a href="?pg=riwayat&fl=list" class="nav-link-custom <?= $active_riwayat ?>"><i data-lucide="history"></i> Riwayat Peminjaman Saya</a>
+        <a href="?pg=bast&fl=approval" class="nav-link-custom <?= ($pg == 'bast' && $fl == 'approval') ? 'active' : '' ?>"><i data-lucide="check-square"></i> Persetujuan Serah Terima</a>
+        <a href="?pg=riwayat&fl=list" class="nav-link-custom <?= $active_riwayat ?>"><i data-lucide="history"></i> Riwayat Peminjaman</a>
 
          <a href="?pg=tracking&fl=scan" class="nav-link-custom <?= ($pg == 'tracking') ? 'active' : '' ?>">
         <i data-lucide="scan-line"></i> Scan Tracking QR
