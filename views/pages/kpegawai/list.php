@@ -168,14 +168,21 @@ renderTableStart('pegawaiTable', [
                title="Reset Password"><i class="bi bi-key-fill"></i></a>
             
             <?php if ($isAktif): ?>
-            <button type="button"
-               class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
-               onclick="hapusPegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES) ?>')" 
-               title="Nonaktifkan"><i class="bi bi-trash"></i></button>
+                <?php if ($p['id_pegawai'] == $_SESSION['id_pegawai']): ?>
+                <button type="button"
+                   class="btn btn-sm text-muted bg-secondary bg-opacity-10 border-0 rounded-2" 
+                   disabled
+                   title="Tidak bisa menonaktifkan akun sendiri"><i class="bi bi-trash"></i></button>
+                <?php else: ?>
+                <button type="button"
+                   class="btn btn-sm text-danger bg-danger bg-opacity-10 border-0 rounded-2 action-btn" 
+                   onclick="hapusPegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars(addslashes($p['nama_lengkap']), ENT_QUOTES) ?>')" 
+                   title="Nonaktifkan"><i class="bi bi-trash"></i></button>
+                <?php endif; ?>
             <?php else: ?>
             <button type="button"
                class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" 
-               onclick="restorePegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars($p['nama_lengkap'], ENT_QUOTES) ?>')" 
+               onclick="restorePegawai(<?= $p['id_pegawai'] ?>, '<?= htmlspecialchars(addslashes($p['nama_lengkap']), ENT_QUOTES) ?>')" 
                title="Restore"><i class="bi bi-arrow-counterclockwise"></i></button>
             <?php endif; ?>
         </div>
