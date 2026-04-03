@@ -1,8 +1,8 @@
 <?php
 // Controller: perbaikan/tambah
 
-if (strtolower($_SESSION['role'] ?? '') !== 'teknisi') {
-    $_SESSION['error'] = "Akses ditolak: Hanya teknisi yang dapat menambah data perbaikan.";
+if (!in_array(strtolower($_SESSION['role'] ?? ''), ['teknisi', 'admin'])) {
+    $_SESSION['error'] = "Akses ditolak: Hanya teknisi atau admin yang dapat menambah data perbaikan.";
     echo "<script>window.location='?pg=perbaikan&fl=list'</script>";
     exit;
 }

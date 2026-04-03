@@ -1,6 +1,12 @@
 <?php
 // Controller: perbaikan/selesai
 
+if (strtolower($_SESSION['role'] ?? '') !== 'admin') {
+    $_SESSION['error'] = "Akses ditolak: Hanya admin yang dapat menyelesaikan perbaikan.";
+    echo "<script>window.location='?pg=perbaikan&fl=list'</script>";
+    exit;
+}
+
 $id = $_GET['id'] ?? null;
 
 if ($id) {

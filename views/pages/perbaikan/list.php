@@ -68,7 +68,7 @@ ob_start();
 ?>
 <div class="d-flex gap-2">
     <?php renderTableSearch('searchPerbaikan', 'Cari perbaikan...'); ?>
-    <?php if (strtolower($_SESSION['role'] ?? '') === 'teknisi'): ?>
+    <?php if (in_array(strtolower($_SESSION['role'] ?? ''), ['teknisi', 'admin'])): ?>
     <button type="button" class="btn btn-primary btn-sm px-3 shadow-sm" data-bs-toggle="modal" data-bs-target="#tambahPerbaikanModal">
         <i class="bi bi-plus-lg me-1"></i> Tambah Perbaikan
     </button>
@@ -189,7 +189,7 @@ renderTableStart('perbaikanTable', [
                     title="Detail" onclick="detailPerbaikan(<?= $m['id_maintenance'] ?>)">
                 <i class="bi bi-eye"></i>
             </button>
-            <?php if($m['status_maintenance'] === 'Dalam Perbaikan'): ?>
+            <?php if($m['status_maintenance'] === 'Dalam Perbaikan' && strtolower($_SESSION['role'] ?? '') === 'admin'): ?>
             <button type="button" class="btn btn-sm text-success bg-success bg-opacity-10 border-0 rounded-2 action-btn" 
                     title="Selesaikan" onclick="selesaikanPerbaikan(<?= $m['id_maintenance'] ?>, '<?= htmlspecialchars($m['nama_aset'] ?? '', ENT_QUOTES) ?>')">
                 <i class="bi bi-check-lg"></i>
@@ -233,7 +233,7 @@ renderTableStart('perbaikanTable', [
 
 <?php renderCardEnd(); ?>
 
-<?php if (strtolower($_SESSION['role'] ?? '') === 'teknisi'): ?>
+<?php if (in_array(strtolower($_SESSION['role'] ?? ''), ['teknisi', 'admin'])): ?>
 <!-- Modal Tambah Perbaikan -->
 <div class="modal fade" id="tambahPerbaikanModal" tabindex="-1" aria-hidden="true">
     <div class="modal-dialog modal-lg modal-dialog-centered">
