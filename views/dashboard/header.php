@@ -25,9 +25,6 @@ $username = $_SESSION['username'] ?? '';
     </div>
 
     <div class="d-flex align-items-center gap-4">
-        <button class="btn bg-white rounded-circle shadow-sm d-flex align-items-center justify-content-center text-dark border" id="themeToggle" style="width: 40px; height: 40px; transition: all 0.3s;" title="Toggle Dark/Light Mode">
-            <i data-lucide="moon" id="themeIcon" style="width: 18px; height: 18px;"></i>
-        </button>
         <div class="dropdown">
             <div class="d-flex align-items-center gap-3 cursor-pointer" data-bs-toggle="dropdown" aria-expanded="false" style="cursor: pointer;">
                 <div class="text-end d-none d-sm-block">

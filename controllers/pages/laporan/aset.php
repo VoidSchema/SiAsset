@@ -14,6 +14,7 @@ if (!$is_admin) {
 $filter_kategori = $_GET['kategori'] ?? '';
 $filter_lokasi = $_GET['lokasi'] ?? '';
 $filter_status = $_GET['status_aset'] ?? '';
+$filter_kondisi = $_GET['kondisi_aset'] ?? '';
 $export = $_GET['export'] ?? '';
 
 // Referensi Filter
@@ -43,6 +44,11 @@ if ($filter_lokasi !== '') {
 if ($filter_status !== '') {
     $query .= " AND a.status_aset = ?";
     $params[] = $filter_status;
+}
+
+if ($filter_kondisi !== '') {
+    $query .= " AND a.kondisi_aset = ?";
+    $params[] = $filter_kondisi;
 }
 
 $query .= " ORDER BY a.id_aset DESC";

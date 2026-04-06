@@ -24,14 +24,14 @@
                 <circle cx="6" cy="12" r="2.5" fill="#0ea5e9"/>
             </svg>
             <div class="d-flex flex-column lh-1 mt-1">
-                <span class="text-dark" style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 900; font-size: 1.8rem; letter-spacing: -0.04em;">
+                <span class="text-body" style="font-family: 'Plus Jakarta Sans', system-ui, sans-serif; font-weight: 900; font-size: 1.8rem; letter-spacing: -0.04em;">
                     <span style="color: #4f46e5;">SIMASET</span>
                 </span>
                 <span class="text-muted mt-2" style="font-size: 0.70rem; font-weight: 700; letter-spacing: 0.15em; text-transform: uppercase;">Portal Manajemen</span>
             </div>
         </div>
         
-        <h3 class="fw-bold text-dark mb-2" style="letter-spacing: -0.01em;">Akses Otorisasi</h3>
+        <h3 class="fw-bold text-body mb-2" style="letter-spacing: -0.01em;">Akses Otorisasi</h3>
         <p class="text-muted mb-4 small" style="font-size: 0.95rem;">Autentikasi diperlukan untuk memasuki panel kontrol instrumen sistem.</p>
         
         <?php if(!empty($error)): ?>
@@ -54,8 +54,8 @@
             <div class="mb-4">
                 <label class="form-label small fw-bold text-secondary mb-2" style="font-size: 0.75rem; letter-spacing: 0.05em;">Username</label>
                 <div class="input-group input-group-premium shadow-sm">
-                    <span class="input-group-text bg-white border-end-0 px-3"><i class="bi bi-person text-muted" style="font-size: 1.2rem;"></i></span>
-                    <input type="text" class="form-control border-start-0 ps-1 py-3 bg-white fw-medium" 
+                    <span class="input-group-text bg-transparent border-end-0 px-3"><i class="bi bi-person text-muted" style="font-size: 1.2rem;"></i></span>
+                    <input type="text" class="form-control border-start-0 ps-1 py-3 bg-transparent fw-medium" 
                            placeholder="Masukkan Username Anda" name="user" required>
                 </div>
             </div>
@@ -63,8 +63,8 @@
             <div class="mb-4">  
                 <label class="form-label small fw-bold text-secondary mb-2" style="font-size: 0.75rem; letter-spacing: 0.05em;">KATA SANDI</label>
                 <div class="input-group input-group-premium shadow-sm">
-                    <span class="input-group-text bg-white border-end-0 px-3"><i class="bi bi-shield-lock text-muted" style="font-size: 1.1rem;"></i></span>
-                    <input type="password" class="form-control border-start-0 ps-1 py-3 bg-white fw-medium" 
+                    <span class="input-group-text bg-transparent border-end-0 px-3"><i class="bi bi-shield-lock text-muted" style="font-size: 1.1rem;"></i></span>
+                    <input type="password" class="form-control border-start-0 ps-1 py-3 bg-transparent fw-medium" 
                            placeholder="••••••••" name="pwd" required>
                 </div>
             </div>

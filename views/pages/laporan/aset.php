@@ -17,9 +17,13 @@ function renderDropdownFilter($name, $options, $selected, $defaultText, $idField
 <style>
     @media print {
         body * { visibility: hidden; }
-        #printArea, #printArea * { visibility: visible; }
-        body { display: block !important; margin: 0; padding: 0; background: white; }
-        #printArea { position: absolute; left: 0; top: 0; width: 100%; }
+        #printArea, #printArea * { 
+            visibility: visible; 
+            color: #000 !important; 
+        }
+        body { display: block !important; margin: 0; padding: 0; background: #fff !important; }
+        #printArea { position: absolute; left: 0; top: 0; width: 100%; background: #fff !important; }
+        #printArea table th, #printArea table td { border-color: #000 !important; }
         .no-print { display: none !important; }
         @page { margin: 1.5cm; size: landscape; }
     }
@@ -35,15 +39,15 @@ function renderDropdownFilter($name, $options, $selected, $defaultText, $idField
             <input type="hidden" name="fl" value="aset">
             
             <div class="row g-2 align-items-end">
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small fw-bold text-muted mb-1">Kategori Filter</label>
                     <?php renderDropdownFilter('kategori', $kategori_list, $filter_kategori, '-- Semua Kategori --', 'id_kategori', 'nama_kategori'); ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small fw-bold text-muted mb-1">Lokasi Filter</label>
                     <?php renderDropdownFilter('lokasi', $lokasi_list, $filter_lokasi, '-- Semua Lokasi --', 'id_lokasi', 'nama_lokasi'); ?>
                 </div>
-                <div class="col-md-3">
+                <div class="col-md-2">
                     <label class="form-label small fw-bold text-muted mb-1">Status Aset</label>
                     <select name="status_aset" class="form-select form-select-sm shadow-none">
                         <option value="">-- Semua Status --</option>
@@ -51,6 +55,15 @@ function renderDropdownFilter($name, $options, $selected, $defaultText, $idField
                         <option value="Dipinjam" <?= $filter_status=='Dipinjam'?'selected':'' ?>>Dipinjam</option>
                         <option value="Maintenance" <?= $filter_status=='Maintenance'?'selected':'' ?>>Maintenance</option>
                         <option value="Dihapuskan" <?= $filter_status=='Dihapuskan'?'selected':'' ?>>Dihapuskan</option>
+                    </select>
+                </div>
+                <div class="col-md-3">
+                    <label class="form-label small fw-bold text-muted mb-1">Kondisi</label>
+                    <select name="kondisi_aset" class="form-select form-select-sm shadow-none">
+                        <option value="">-- Semua Kondisi --</option>
+                        <option value="Baik" <?= isset($filter_kondisi) && $filter_kondisi=='Baik'?'selected':'' ?>>Baik</option>
+                        <option value="Kurang Baik" <?= isset($filter_kondisi) && $filter_kondisi=='Kurang Baik'?'selected':'' ?>>Kurang Baik</option>
+                        <option value="Rusak Berat" <?= isset($filter_kondisi) && $filter_kondisi=='Rusak Berat'?'selected':'' ?>>Rusak Berat</option>
                     </select>
                 </div>
                 <div class="col-md-3">
@@ -67,7 +80,7 @@ function renderDropdownFilter($name, $options, $selected, $defaultText, $idField
             <div class="d-flex gap-2">
                 <button onclick="window.print()" class="btn btn-outline-primary btn-sm rounded-pill"><i class="bi bi-printer me-2"></i>Cetak PDF</button>
                 <?php 
-                    $exportUrl = "?pg=laporan&fl=aset&export=excel&kategori=$filter_kategori&lokasi=$filter_lokasi&status=$filter_status";
+                    $exportUrl = "?pg=laporan&fl=aset&export=excel&kategori=$filter_kategori&lokasi=$filter_lokasi&status_aset=$filter_status&kondisi_aset=" . (isset($filter_kondisi) ? $filter_kondisi : '');
                 ?>
                 <a href="<?= $exportUrl ?>" class="btn btn-outline-success btn-sm rounded-pill" target="_blank"><i class="bi bi-file-earmark-excel me-2"></i>Export Excel</a>
             </div>

@@ -1,6 +1,6 @@
 body {
   font-family: "Plus Jakarta Sans", sans-serif;
-  background-color: #f8fafc;
+  background-color: var(--bs-body-bg);
   height: 100vh;
   margin: 0;
   -webkit-font-smoothing: antialiased;
@@ -38,7 +38,7 @@ body {
 
 /* Sisi Form */
 .login-form-section {
-  background: #ffffff;
+  background: var(--bs-body-bg);
   display: flex;
   align-items: center;
   justify-content: center;
@@ -56,7 +56,7 @@ body {
   border: 1px solid #e2e8f0;
   transition: all 0.3s cubic-bezier(0.4, 0, 0.2, 1);
   overflow: hidden;
-  background-color: white;
+  background-color: var(--bs-body-bg);
 }
 
 .input-group-premium:focus-within {
@@ -67,7 +67,7 @@ body {
 .input-group-premium .form-control {
   border: none;
   font-size: 0.95rem;
-  color: #1e293b;
+  color: var(--bs-body-color);
   box-shadow: none !important;
   background: transparent;
 }
